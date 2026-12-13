@@ -1,5 +1,14 @@
 import { dayKey } from './dates';
-import { dueWords, isDue, MIN_EASE, newSrsState, previewInterval, review, type Grade } from './srs';
+import {
+  dueWords,
+  isDue,
+  MIN_EASE,
+  newSrsState,
+  previewInterval,
+  review,
+  sessionQueue,
+  type Grade,
+} from './srs';
 import type { SavedWord, SrsState } from './types';
 
 const day = (iso: string) => new Date(`${iso}T10:00:00`);
@@ -149,5 +158,12 @@ describe('due words', () => {
     const now = day('2027-02-10');
     const list = [word('late', '2027-02-09'), word('later', '2027-02-01'), word('future', '2027-03-01')];
     expect(dueWords(list, now).map((w) => w.id)).toEqual(['later', 'late']);
+  });
+
+  it('starts a session with at most the session limit, in due order', () => {
+    const now = day('2027-02-10');
+    const list = ['e', 'd', 'c', 'b', 'a'].map((id, i) => word(id, `2027-02-0${i + 1}`));
+    expect(sessionQueue(list, now, 3)).toEqual(['e', 'd', 'c']);
+    expect(sessionQueue(list, now, null)).toEqual(['e', 'd', 'c', 'b', 'a']);
   });
 });

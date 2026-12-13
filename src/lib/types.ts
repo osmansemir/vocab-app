@@ -31,9 +31,3 @@ export type SavedWord = WordEntry & {
   savedAt: string;
   srs: SrsState;
 };
-
-export type ReminderSettings = {
-  enabled: boolean;
-  hour: number;
-  minute: number;
-};

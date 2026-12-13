@@ -15,7 +15,7 @@ type Props = NativeStackScreenProps<WordStackParamList, 'WordDetail'>;
 
 export function WordDetailScreen({ route, navigation }: Props) {
   const { word } = route.params;
-  const { getWord, addWord, removeWord } = useWords();
+  const { getWord, addWord, removeWord, settings } = useWords();
   const saved = getWord(word);
 
   const [fetched, setFetched] = useState<WordEntry | null>(null);
@@ -74,7 +74,7 @@ export function WordDetailScreen({ route, navigation }: Props) {
         </View>
         <Pressable
           accessibilityLabel="Say the word"
-          onPress={() => Speech.speak(entry.word, { language: 'en-US' })}
+          onPress={() => Speech.speak(entry.word, { language: settings.pronunciation })}
           style={styles.speak}
         >
           <Text style={styles.speakIcon}>🔊</Text>

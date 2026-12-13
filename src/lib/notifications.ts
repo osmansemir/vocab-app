@@ -4,12 +4,10 @@ import {
   notificationBody,
   notificationTitle,
   planNotifications,
-  planReminders,
-  reminderBody,
   reminderDaysAhead,
 } from './reminderPlan';
 import type { Settings } from './settings';
-import type { ReminderSettings, SavedWord } from './types';
+import type { SavedWord } from './types';
 
 const CHANNEL_ID = 'review-reminders';
 
@@ -35,42 +33,10 @@ async function ensurePermission(askIfNeeded: boolean): Promise<boolean> {
   return asked.granted;
 }
 
-async function scheduleReminders(
-  settings: ReminderSettings,
-  words: Pick<SavedWord, 'srs'>[],
-  askIfNeeded: boolean,
-): Promise<boolean> {
-  await Notifications.cancelAllScheduledNotificationsAsync();
-  if (!settings.enabled) return true;
-  if (!(await ensurePermission(askIfNeeded))) return false;
-
-  for (const { date, dueCount } of planReminders(words, settings, new Date())) {
-    await Notifications.scheduleNotificationAsync({
-      content: { title: 'Time for your words', body: reminderBody(dueCount) },
-      trigger: { type: Notifications.SchedulableTriggerInputTypes.DATE, date, channelId: CHANNEL_ID },
-    });
-  }
-  return true;
-}
 
 // One reschedule at a time, so two quick changes can't leave duplicates behind.
 let queue: Promise<unknown> = Promise.resolve();
 
-/**
- * Replace the scheduled reminders with one per day at the chosen time, on
- * days that have words due. Only asks for permission when `askIfNeeded` is set.
- * Returns false if the phone doesn't allow notifications.
- */
-export function applyReminder(
-  settings: ReminderSettings,
-  words: Pick<SavedWord, 'srs'>[],
-  { askIfNeeded = false } = {},
-): Promise<boolean> {
-  if (Platform.OS === 'web') return Promise.resolve(false);
-  const run = queue.then(() => scheduleReminders(settings, words, askIfNeeded));
-  queue = run.catch(() => {});
-  return run;
-}
 
 async function scheduleNotifications(
   settings: Settings,

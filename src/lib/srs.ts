@@ -86,3 +86,9 @@ export function dueWords<T extends Pick<SavedWord, 'srs' | 'savedAt'>>(words: T[
         a.srs.dueDate.localeCompare(b.srs.dueDate) || a.savedAt.localeCompare(b.savedAt),
     );
 }
+
+/** Ids for a review session: the due words in order, at most `max` of them. */
+export function sessionQueue(words: SavedWord[], now: Date, max: number | null): string[] {
+  const ids = dueWords(words, now).map((w) => w.id);
+  return max === null ? ids : ids.slice(0, max);
+}

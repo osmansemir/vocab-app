@@ -7,5 +7,7 @@ export type WordStackParamList = {
 export type TabParamList = {
   Search: undefined;
   Words: undefined;
-  Review: undefined;
+  /** `startAt` (a timestamp) starts a new session, e.g. from a notification. */
+  Review: { startAt?: number } | undefined;
+  Settings: undefined;
 };

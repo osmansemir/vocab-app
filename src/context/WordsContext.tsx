@@ -1,8 +1,9 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
-import { applyReminder } from '../lib/notifications';
+import { applyReminders } from '../lib/notifications';
+import { DEFAULT_SETTINGS, normalizeTimes, type Settings } from '../lib/settings';
 import { newSrsState, review, type Grade } from '../lib/srs';
-import { DEFAULT_REMINDER, loadReminder, loadWords, saveReminder, saveWords } from '../lib/storage';
-import type { ReminderSettings, SavedWord, WordEntry } from '../lib/types';
+import { loadSettings, loadWords, saveSettings, saveWords } from '../lib/storage';
+import type { SavedWord, WordEntry } from '../lib/types';
 
 type WordsContextValue = {
   ready: boolean;
@@ -11,8 +12,11 @@ type WordsContextValue = {
   addWord: (entry: WordEntry) => void;
   removeWord: (id: string) => void;
   gradeWord: (id: string, grade: Grade) => void;
-  reminder: ReminderSettings;
-  setReminder: (settings: ReminderSettings) => Promise<boolean>;
+  settings: Settings;
+  /** Change some settings. Resolves to false if new reminders couldn't be scheduled. */
+  updateSettings: (patch: Partial<Settings>) => Promise<boolean>;
+  /** Start every word over, due today. */
+  resetSchedule: () => void;
 };
 
 const RESCHEDULE_DELAY_MS = 1000;
@@ -24,13 +28,13 @@ export const wordId = (word: string) => word.trim().toLowerCase();
 export function WordsProvider({ children }: { children: React.ReactNode }) {
   const [ready, setReady] = useState(false);
   const [words, setWords] = useState<SavedWord[]>([]);
-  const [reminder, setReminderState] = useState<ReminderSettings>(DEFAULT_REMINDER);
+  const [settings, setSettings] = useState<Settings>(DEFAULT_SETTINGS);
 
   useEffect(() => {
     (async () => {
-      const [storedWords, storedReminder] = await Promise.all([loadWords(), loadReminder()]);
+      const [storedWords, storedSettings] = await Promise.all([loadWords(), loadSettings()]);
       setWords(storedWords);
-      setReminderState(storedReminder);
+      setSettings(storedSettings);
       setReady(true);
     })();
   }, []);
@@ -38,13 +42,13 @@ export function WordsProvider({ children }: { children: React.ReactNode }) {
   // Reschedule reminders whenever the words change (and once on launch, which
   // also restores them after app updates). Debounced so a review session
   // reschedules once, not after every card.
-  const reminderRef = useRef(reminder);
-  reminderRef.current = reminder;
+  const settingsRef = useRef(settings);
+  settingsRef.current = settings;
   const isLaunch = useRef(true);
   useEffect(() => {
     if (!ready) return;
     const timer = setTimeout(() => {
-      applyReminder(reminderRef.current, words, { askIfNeeded: isLaunch.current }).catch(() => {});
+      applyReminders(settingsRef.current, words, { askIfNeeded: isLaunch.current }).catch(() => {});
       isLaunch.current = false;
     }, RESCHEDULE_DELAY_MS);
     return () => clearTimeout(timer);
@@ -74,20 +78,32 @@ export function WordsProvider({ children }: { children: React.ReactNode }) {
       removeWord: (id) => update((prev) => prev.filter((w) => w.id !== id)),
       gradeWord: (id, grade) =>
         update((prev) =>
-          prev.map((w) => (w.id === id ? { ...w, srs: review(w.srs, grade, new Date()) } : w)),
+          prev.map((w) =>
+            w.id === id ? { ...w, srs: review(w.srs, grade, new Date(), settings.pace) } : w,
+          ),
         ),
-      reminder,
-      setReminder: async (settings) => {
-        setReminderState(settings);
-        await saveReminder(settings);
+      resetSchedule: () =>
+        update((prev) => {
+          const now = new Date();
+          return prev.map((w) => ({ ...w, srs: newSrsState(now) }));
+        }),
+      settings,
+      updateSettings: async (patch) => {
+        const next: Settings = { ...settingsRef.current, ...patch };
+        next.reminderTimes = normalizeTimes(next.reminderTimes);
+        settingsRef.current = next;
+        setSettings(next);
+        await saveSettings(next);
+        const remindersChanged = 'reminderTimes' in patch || 'maxCardsPerSession' in patch;
+        if (!remindersChanged) return true;
         try {
-          return await applyReminder(settings, words, { askIfNeeded: true });
+          return await applyReminders(next, words, { askIfNeeded: patch.reminderTimes !== undefined });
         } catch {
           return false;
         }
       },
     }),
-    [ready, words, reminder, update],
+    [ready, words, settings, update],
   );
 
   return <WordsContext.Provider value={value}>{children}</WordsContext.Provider>;
