@@ -23,12 +23,12 @@ place() {
   local size=$1 fraction=$2 background=$3 out=$4
   local fit=$(( size * fraction / 100 ))
   magick -size "${size}x${size}" "xc:$background" \
-    \( "$tmp/chest.png" -resize "${fit}x${fit}" \) -gravity center -composite "$out"
+    \( "$tmp/chest.png" -resize "${fit}x${fit}" \) -gravity center -composite -depth 8 "$out"
 }
 
 # Home-screen icon (iOS and older Android): chest on cream.
 place 1024 80 "$CREAM" icon.png
-magick icon.png -alpha off icon.png
+magick icon.png -alpha off -depth 8 icon.png
 
 # Android adaptive icon. The launcher masks it to a shape that can be as small
 # as the central 66%, so the chest stays inside 60%.
@@ -45,9 +45,14 @@ magick "$tmp/chest.png" -resize 259x259 \
 magick -size 432x432 xc:none "$tmp/lines.png" -gravity center -composite android-icon-monochrome.png
 
 # Favicon from the icon.
-magick icon.png -resize 48x48 favicon.png
+magick icon.png -resize 48x48 -depth 8 favicon.png
 
-# Splash: the full logo on white, as a square.
-magick "$LOGO" -trim +repage -resize 900x900 -background white -gravity center -extent 1024x1024 splash-icon.png
+# Splash: the chest and name (the tagline is cut off: too small to read here).
+# Android masks the splash icon to a circle 2/3 of the canvas wide, so the
+# logo is fitted to 620 px of 1024 to keep its corners inside that circle.
+# The logo's background is near-white (253); it is made pure white first.
+magick "$LOGO" -crop 1536x895+0+0 +repage -fuzz 2% -fill white -opaque 'srgb(253,253,253)' \
+  -fuzz 5% -trim +repage -resize 620x620 -background white -gravity center -extent 1024x1024 \
+  -alpha off -depth 8 splash-icon.png
 
 echo "Brand assets written to $(pwd)"
