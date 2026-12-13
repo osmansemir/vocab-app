@@ -1,4 +1,4 @@
-import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
+import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { applyReminder } from '../lib/notifications';
 import { newSrsState, review, type Grade } from '../lib/srs';
 import { DEFAULT_REMINDER, loadReminder, loadWords, saveReminder, saveWords } from '../lib/storage';
@@ -15,6 +15,8 @@ type WordsContextValue = {
   setReminder: (settings: ReminderSettings) => Promise<boolean>;
 };
 
+const RESCHEDULE_DELAY_MS = 1000;
+
 const WordsContext = createContext<WordsContextValue | null>(null);
 
 export const wordId = (word: string) => word.trim().toLowerCase();
@@ -30,10 +32,23 @@ export function WordsProvider({ children }: { children: React.ReactNode }) {
       setWords(storedWords);
       setReminderState(storedReminder);
       setReady(true);
-      // Re-apply so the reminder survives app updates and reinstalls.
-      applyReminder(storedReminder).catch(() => {});
     })();
   }, []);
+
+  // Reschedule reminders whenever the words change (and once on launch, which
+  // also restores them after app updates). Debounced so a review session
+  // reschedules once, not after every card.
+  const reminderRef = useRef(reminder);
+  reminderRef.current = reminder;
+  const isLaunch = useRef(true);
+  useEffect(() => {
+    if (!ready) return;
+    const timer = setTimeout(() => {
+      applyReminder(reminderRef.current, words, { askIfNeeded: isLaunch.current }).catch(() => {});
+      isLaunch.current = false;
+    }, RESCHEDULE_DELAY_MS);
+    return () => clearTimeout(timer);
+  }, [ready, words]);
 
   // Keep the phone's copy in step with every change.
   const update = useCallback((change: (prev: SavedWord[]) => SavedWord[]) => {
@@ -66,7 +81,7 @@ export function WordsProvider({ children }: { children: React.ReactNode }) {
         setReminderState(settings);
         await saveReminder(settings);
         try {
-          return await applyReminder(settings);
+          return await applyReminder(settings, words, { askIfNeeded: true });
         } catch {
           return false;
         }
