@@ -6,9 +6,11 @@ import {
   MIN_EASE,
   newSrsState,
   previewInterval,
+  reviewedToday,
   review,
   sessionPrompt,
   sessionQueue,
+  titleLines,
   type Grade,
 } from './srs';
 import type { SavedWord, SrsState } from './types';
@@ -181,5 +183,33 @@ describe('hoardedMessage', () => {
   it('counts the words reviewed today, singular for one', () => {
     expect(hoardedMessage(12)).toBe('12 words hoarded today');
     expect(hoardedMessage(1)).toBe('1 word hoarded today');
+  });
+});
+
+describe('reviewedToday', () => {
+  const reviewed = (id: string, lastReviewedAt?: string): SavedWord => ({
+    id,
+    word: id,
+    senses: [],
+    savedAt: '2027-01-01T00:00:00Z',
+    srs: { repetitions: 1, intervalDays: 1, ease: 2.5, dueDate: '2027-02-11', lapses: 0, lastReviewedAt },
+  });
+
+  it('counts each word reviewed on the local day once, however often it was graded', () => {
+    const now = day('2027-02-10');
+    const words = [
+      reviewed('a', new Date(2027, 1, 10, 8).toISOString()),
+      reviewed('b', new Date(2027, 1, 10, 21).toISOString()),
+      reviewed('c', new Date(2027, 1, 9, 23).toISOString()),
+      reviewed('d'),
+    ];
+    expect(reviewedToday(words, now)).toBe(2);
+  });
+});
+
+describe('titleLines', () => {
+  it('keeps a single word on one line so it shrinks instead of breaking', () => {
+    expect(titleLines('incomprehensibilities')).toBe(1);
+    expect(titleLines('take off')).toBe(2);
   });
 });

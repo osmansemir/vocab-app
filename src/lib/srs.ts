@@ -104,3 +104,17 @@ export function sessionPrompt(dueCount: number, max: number | null): string {
 export function hoardedMessage(count: number): string {
   return `${count} ${count === 1 ? 'word' : 'words'} hoarded today`;
 }
+
+/** How many words were reviewed on `now`'s local day, each counted once. */
+export function reviewedToday(words: Pick<SavedWord, 'srs'>[], now: Date): number {
+  const today = dayKey(now);
+  return words.filter((w) => w.srs.lastReviewedAt && dayKey(new Date(w.srs.lastReviewedAt)) === today).length;
+}
+
+/**
+ * Lines allowed for a word shown as a big title. A single word gets one line,
+ * so it shrinks to fit rather than breaking mid-word; a phrase may wrap.
+ */
+export function titleLines(word: string): number {
+  return word.trim().includes(' ') ? 2 : 1;
+}

@@ -6,6 +6,7 @@ import { Button } from '../components/Button';
 import { SenseList } from '../components/SenseList';
 import { useWords, wordId } from '../context/WordsContext';
 import { dueLabel } from '../lib/dates';
+import { titleLines } from '../lib/srs';
 import { lookUpWord } from '../lib/dictionary';
 import type { WordEntry } from '../lib/types';
 import type { WordStackParamList } from '../navigation';
@@ -69,7 +70,12 @@ export function WordDetailScreen({ route, navigation }: Props) {
     <ScrollView style={styles.container} contentContainerStyle={styles.content}>
       <View style={styles.header}>
         <View style={{ flex: 1 }}>
-          <Text style={styles.word} numberOfLines={2} adjustsFontSizeToFit minimumFontScale={0.6}>
+          <Text
+            style={styles.word}
+            numberOfLines={titleLines(entry.word)}
+            adjustsFontSizeToFit
+            minimumFontScale={0.6}
+          >
             {entry.word}
           </Text>
           {!!entry.phonetic && <Text style={styles.phonetic}>{entry.phonetic}</Text>}

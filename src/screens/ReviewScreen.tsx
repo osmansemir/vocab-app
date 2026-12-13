@@ -6,7 +6,17 @@ import { Button } from '../components/Button';
 import { SenseList } from '../components/SenseList';
 import { useWords } from '../context/WordsContext';
 import { daysUntil, formatInterval } from '../lib/dates';
-import { dueWords, GRADES, hoardedMessage, previewInterval, sessionPrompt, sessionQueue, type Grade } from '../lib/srs';
+import {
+  dueWords,
+  GRADES,
+  hoardedMessage,
+  previewInterval,
+  reviewedToday,
+  sessionPrompt,
+  sessionQueue,
+  titleLines,
+  type Grade,
+} from '../lib/srs';
 import type { TabParamList } from '../navigation';
 import { colors, fonts, fontSize, radius, spacing } from '../theme';
 
@@ -66,7 +76,12 @@ export function ReviewScreen({ route }: Props) {
     <View style={styles.container}>
       <Text style={styles.progress}>{queue.length} left</Text>
       <ScrollView style={styles.card} contentContainerStyle={styles.cardContent}>
-        <Text style={styles.word} numberOfLines={2} adjustsFontSizeToFit minimumFontScale={0.6}>
+        <Text
+          style={styles.word}
+          numberOfLines={titleLines(current.word)}
+          adjustsFontSizeToFit
+          minimumFontScale={0.6}
+        >
           {current.word}
         </Text>
         {!!current.phonetic && <Text style={styles.phonetic}>{current.phonetic}</Text>}
@@ -130,12 +145,12 @@ function DoneView({
       ) : dueNow > 0 ? (
         <>
           <Text style={styles.doneTitle}>{sessionPrompt(dueNow, settings.maxCardsPerSession)}</Text>
-          <Button label="Start review" onPress={onStart} style={{ marginTop: spacing.lg }} />
+          <Button label="Start review" onPress={onStart} style={{ marginTop: spacing.lg, alignSelf: 'stretch' }} />
         </>
       ) : (
         <>
           <Text style={styles.doneTitle}>
-            {reviewedCount > 0 ? hoardedMessage(reviewedCount) : 'All caught up'}
+            {reviewedCount > 0 ? hoardedMessage(reviewedToday(words, now)) : 'All caught up'}
           </Text>
           <Text style={styles.doneText}>
             {upcoming.length > 0
