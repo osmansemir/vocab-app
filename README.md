@@ -101,3 +101,25 @@ src/screens/                 Search, WordDetail, Words, Review, Settings
 
 Definitions come from Wiktionary (CC BY-SA 3.0) through the free
 [Free Dictionary API](https://dictionaryapi.dev). It needs no key.
+
+## Contributing
+
+Issues and pull requests are welcome. Before opening a pull request, run
+`npm test` and `npm run typecheck`, and keep each commit to one change.
+
+## License
+
+The code is released under the [MIT License](LICENSE). Copyright (c) 2026
+Osman Semir.
+
+The Vocahoarder name and logo, and the icons made from them, are **not** under
+the MIT License: they're reserved. If you publish your own version of the app,
+use your own name and artwork. See [TRADEMARKS.md](TRADEMARKS.md).
+
+Third-party content:
+
+- [Fredoka](https://github.com/hafontia/Fredoka-One) (Copyright 2016 The Fredoka Project Authors) font, installed from npm
+  (`@expo-google-fonts/fredoka`), under the SIL Open Font License 1.1.
+- Word definitions are fetched at runtime from the
+  [Free Dictionary API](https://dictionaryapi.dev) and come from Wiktionary,
+  under CC BY-SA 3.0. None are stored in this repository.
