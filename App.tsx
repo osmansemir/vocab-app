@@ -1,8 +1,9 @@
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
-import { DefaultTheme, NavigationContainer } from '@react-navigation/native';
+import { createNavigationContainerRef, DefaultTheme, NavigationContainer } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
+import * as Notifications from 'expo-notifications';
 import { StatusBar } from 'expo-status-bar';
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { Text } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { useWords, WordsProvider } from './src/context/WordsContext';
@@ -10,6 +11,7 @@ import { dueWords } from './src/lib/srs';
 import type { TabParamList, WordStackParamList } from './src/navigation';
 import { ReviewScreen } from './src/screens/ReviewScreen';
 import { SearchScreen } from './src/screens/SearchScreen';
+import { SettingsScreen } from './src/screens/SettingsScreen';
 import { WordDetailScreen } from './src/screens/WordDetailScreen';
 import { WordsScreen } from './src/screens/WordsScreen';
 import { colors } from './src/theme';
@@ -17,6 +19,8 @@ import { colors } from './src/theme';
 const Tab = createBottomTabNavigator<TabParamList>();
 const SearchStack = createNativeStackNavigator<WordStackParamList>();
 const WordsStack = createNativeStackNavigator<WordStackParamList>();
+
+const navigationRef = createNavigationContainerRef<TabParamList>();
 
 const theme = {
   ...DefaultTheme,
@@ -65,15 +69,30 @@ function Tabs() {
         component={ReviewScreen}
         options={{ tabBarIcon: icon('▣'), tabBarBadge: dueCount > 0 ? dueCount : undefined }}
       />
+      <Tab.Screen name="Settings" component={SettingsScreen} options={{ tabBarIcon: icon('⚙') }} />
     </Tab.Navigator>
   );
 }
 
+/** Tapping a reminder notification opens the Review tab and starts a session. */
+function useOpenReviewFromNotifications(navigationReady: boolean) {
+  const response = Notifications.useLastNotificationResponse();
+  useEffect(() => {
+    if (!navigationReady || !response) return;
+    if (response.notification.request.content.data?.screen !== 'Review') return;
+    navigationRef.navigate('Review', { startAt: Date.now() });
+    // Forget it, so it isn't handled again on the next launch.
+    Notifications.clearLastNotificationResponse();
+  }, [navigationReady, response]);
+}
+
 export default function App() {
+  const [navigationReady, setNavigationReady] = useState(false);
+  useOpenReviewFromNotifications(navigationReady);
   return (
     <SafeAreaProvider>
       <WordsProvider>
-        <NavigationContainer theme={theme}>
+        <NavigationContainer ref={navigationRef} theme={theme} onReady={() => setNavigationReady(true)}>
           <Tabs />
         </NavigationContainer>
       </WordsProvider>

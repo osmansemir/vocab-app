@@ -17,11 +17,16 @@ Built with Expo (SDK 58), React Native and TypeScript.
   "Show answer", then grade yourself: Again, Hard, Good or Easy. Each button shows
   when the word will come back. "Again" shows the card once more at the end of the
   session and brings it back tomorrow.
-- **Daily reminder:** a notification at a time you pick (8:00 PM by default),
-  only on days that have words due, saying how many are waiting. Set it from the
-  Review tab when you're done: tap the time to pick one, or use − / + to move it
-  by 15 minutes. Reminders are planned 30 days ahead and replanned whenever your
-  words change, so open the app at least once a month to keep them coming.
+- **Reminders:** up to 3 a day (8:00 PM by default), only on days that have
+  words due. A later reminder is skipped once you've done your review. The
+  notification says how many words are waiting and which one comes first
+  (`📚 5 words to review · Starting with “ephemeral” · about 2 min`); tapping it
+  opens Review and starts a session. Reminders are planned 30 days ahead and
+  replanned whenever your words or settings change, so open the app at least
+  once a month to keep them coming.
+- **Settings:** reminder times, a limit on cards per session (Off, 10, 20 or
+  50), review pace (Relaxed, Normal or Intensive), US or UK pronunciation, and
+  a reset that starts every word over.
 
 ## Scheduling
 
@@ -33,6 +38,8 @@ Built with Expo (SDK 58), React Native and TypeScript.
 - "Again" resets the streak, brings the word back tomorrow and lowers the ease
   (never below 1.3), so words you keep forgetting come back more often.
 - Gaps are capped at 3 years.
+- Pace scales every passing gap: Relaxed ×1.25, Normal ×1, Intensive ×0.8.
+  It applies from each word's next review; existing due dates don't move.
 
 ## Run it on your Android phone (Expo Go)
 
@@ -76,9 +83,10 @@ src/context/WordsContext.tsx saved words, grading, reminder settings
 src/lib/dictionary.ts        Free Dictionary API client and parser
 src/lib/srs.ts               SM-2 scheduler
 src/lib/storage.ts           AsyncStorage persistence
-src/lib/reminderPlan.ts      which days get a reminder, and its text
+src/lib/settings.ts          settings, defaults and validation
+src/lib/reminderPlan.ts      which reminders fire, and their text
 src/lib/notifications.ts     schedules the reminders (expo-notifications)
-src/screens/                 Search, WordDetail, Words, Review
+src/screens/                 Search, WordDetail, Words, Review, Settings
 ```
 
 Definitions come from Wiktionary (CC BY-SA 3.0) through the free
