@@ -34,6 +34,12 @@
           "imageWidth": 280
         }
       ]
-    ]
+    ],
+    "extra": {
+      "eas": {
+        "projectId": "4afd143e-5062-43fd-ac61-b122967d5f24"
+      }
+    },
+    "owner": "osmansemir"
   }
 }
