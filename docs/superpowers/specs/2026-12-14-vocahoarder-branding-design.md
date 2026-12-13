@@ -65,22 +65,19 @@ Text on gold uses navy. All text/background pairs are checked by a unit test.
 
 ## Assets
 
-Made from the supplied logo (1536×1024, white background). The wordmark's "h"
-overlaps the chest's base, so the chest is cut just above it, leaving a flat
-bottom edge; compositions hide that edge.
+Two supplied images: the full logo (1536×1024, white background, with name and
+tagline) and the chest alone (1536×1024, transparent background, trimmed to
+1395×981).
 
-- `icon.png` 1024²: chest on cream, its flat edge on the bottom edge of the icon.
-- Adaptive icon: foreground = chest on transparent, base on the canvas bottom
-  (the round mask hides it); background = solid cream; monochrome = chest
-  silhouette.
+- `icon.png` 1024²: the chest centred on cream.
+- Adaptive icon: foreground = the chest on transparent, inside the central 66%
+  safe zone; background = solid cream; monochrome = the chest's silhouette.
 - `splash-icon.png`: the full logo with name and tagline; splash background white
   (matches the logo's own background).
 - `favicon.png` 48²: from the icon.
-- `assets/brand/chest.png`: transparent chest for in-app use, shown above a gold
-  swoosh (as in the logo) that hides the flat edge.
+- `assets/brand/chest.png`: the transparent chest for in-app use.
 
-A higher-resolution or chest-only original would make sharper icons; the
-pipeline is a script so it can be re-run.
+The images are made by a script, so they can be re-run from new originals.
 
 ## Copy
 
