@@ -1,0 +1,111 @@
+import { dayKey } from './dates';
+import { dueWords, isDue, MIN_EASE, newSrsState, previewInterval, review, type Grade } from './srs';
+import type { SavedWord, SrsState } from './types';
+
+const day = (iso: string) => new Date(`${iso}T10:00:00`);
+
+function runGrades(grades: Grade[], start = day('2027-01-01')) {
+  let state = newSrsState(start);
+  let now = start;
+  const intervals: number[] = [];
+  for (const g of grades) {
+    state = review(state, g, now);
+    intervals.push(state.intervalDays);
+    now = new Date(now.getTime() + state.intervalDays * 86_400_000);
+  }
+  return { state, intervals };
+}
+
+describe('newSrsState', () => {
+  it('is due the same day it is saved', () => {
+    const s = newSrsState(day('2027-03-05'));
+    expect(s.dueDate).toBe('2027-03-05');
+    expect(s.repetitions).toBe(0);
+    expect(s.ease).toBe(2.5);
+  });
+});
+
+describe('review', () => {
+  it('follows the SM-2 steps of 1 day, 6 days, then interval x ease for "good"', () => {
+    const { intervals, state } = runGrades(['good', 'good', 'good', 'good']);
+    expect(intervals[0]).toBe(1);
+    expect(intervals[1]).toBe(6);
+    // Ease stays at 2.5 for "good" (quality 4), so 6 * 2.5 = 15, then 15 * 2.5 = 38.
+    expect(intervals[2]).toBe(15);
+    expect(intervals[3]).toBe(38);
+    expect(state.ease).toBe(2.5);
+    expect(state.repetitions).toBe(4);
+  });
+
+  it('sets the due date from the review day', () => {
+    const s = review(newSrsState(day('2027-01-30')), 'good', day('2027-01-30'));
+    expect(s.dueDate).toBe('2027-01-31');
+    const s2 = review(s, 'good', day('2027-01-31'));
+    expect(s2.dueDate).toBe('2027-02-06');
+  });
+
+  it('"again" resets progress, brings the word back tomorrow and lowers ease', () => {
+    const { state } = runGrades(['good', 'good', 'good']);
+    const failed = review(state, 'again', day('2027-06-01'));
+    expect(failed.repetitions).toBe(0);
+    expect(failed.intervalDays).toBe(1);
+    expect(failed.dueDate).toBe('2027-06-02');
+    expect(failed.lapses).toBe(1);
+    expect(failed.ease).toBeLessThan(state.ease);
+  });
+
+  it('"easy" grows intervals faster than "good", and "hard" slower', () => {
+    const good = runGrades(['good', 'good', 'good']).intervals[2];
+    const easy = runGrades(['easy', 'easy', 'easy']).intervals[2];
+    const hard = runGrades(['hard', 'hard', 'hard']).intervals[2];
+    expect(easy).toBeGreaterThan(good);
+    expect(hard).toBeLessThan(good);
+  });
+
+  it('never lets ease fall below the minimum', () => {
+    const { state } = runGrades(Array<Grade>(20).fill('again'));
+    expect(state.ease).toBe(MIN_EASE);
+    expect(state.lapses).toBe(20);
+  });
+
+  it('always moves a passed card forward by at least one day', () => {
+    const low: SrsState = { repetitions: 5, intervalDays: 1, ease: MIN_EASE, dueDate: '2027-01-01', lapses: 3 };
+    expect(previewInterval(low, 'hard')).toBeGreaterThanOrEqual(2);
+  });
+
+  it('caps intervals at three years', () => {
+    const { intervals } = runGrades(Array<Grade>(15).fill('easy'));
+    expect(Math.max(...intervals)).toBeLessThanOrEqual(365 * 3);
+  });
+
+  it('previewInterval matches what review then does', () => {
+    const s = runGrades(['good', 'hard']).state;
+    for (const g of ['again', 'hard', 'good', 'easy'] as Grade[]) {
+      expect(review(s, g, day('2027-05-05')).intervalDays).toBe(previewInterval(s, g));
+    }
+  });
+});
+
+describe('due words', () => {
+  const word = (id: string, dueDate: string, savedAt = '2027-01-01T00:00:00Z'): SavedWord => ({
+    id,
+    word: id,
+    senses: [],
+    savedAt,
+    srs: { repetitions: 1, intervalDays: 1, ease: 2.5, dueDate, lapses: 0 },
+  });
+
+  it('counts words due today or earlier, by local day', () => {
+    const now = day('2027-02-10');
+    expect(dayKey(now)).toBe('2027-02-10');
+    expect(isDue(word('a', '2027-02-10'), now)).toBe(true);
+    expect(isDue(word('b', '2027-02-01'), now)).toBe(true);
+    expect(isDue(word('c', '2027-02-11'), now)).toBe(false);
+  });
+
+  it('puts the most overdue words first', () => {
+    const now = day('2027-02-10');
+    const list = [word('late', '2027-02-09'), word('later', '2027-02-01'), word('future', '2027-03-01')];
+    expect(dueWords(list, now).map((w) => w.id)).toEqual(['later', 'late']);
+  });
+});

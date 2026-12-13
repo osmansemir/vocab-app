@@ -1,0 +1,138 @@
+import type { NativeStackScreenProps } from '@react-navigation/native-stack';
+import * as Speech from 'expo-speech';
+import React, { useEffect, useState } from 'react';
+import { ActivityIndicator, Alert, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Button } from '../components/Button';
+import { SenseList } from '../components/SenseList';
+import { useWords, wordId } from '../context/WordsContext';
+import { dueLabel } from '../lib/dates';
+import { lookUpWord } from '../lib/dictionary';
+import type { WordEntry } from '../lib/types';
+import type { WordStackParamList } from '../navigation';
+import { colors, radius, spacing } from '../theme';
+
+type Props = NativeStackScreenProps<WordStackParamList, 'WordDetail'>;
+
+export function WordDetailScreen({ route, navigation }: Props) {
+  const { word } = route.params;
+  const { getWord, addWord, removeWord } = useWords();
+  const saved = getWord(word);
+
+  const [fetched, setFetched] = useState<WordEntry | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [loading, setLoading] = useState(!saved);
+
+  useEffect(() => {
+    navigation.setOptions({ title: word });
+    // Saved words are read from the phone, so they open offline.
+    if (saved) return;
+    let cancelled = false;
+    setLoading(true);
+    setError(null);
+    lookUpWord(word)
+      .then((entry) => !cancelled && setFetched(entry))
+      .catch((e: Error) => !cancelled && setError(e.message))
+      .finally(() => !cancelled && setLoading(false));
+    return () => {
+      cancelled = true;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [word]);
+
+  const entry: WordEntry | null = saved ?? fetched;
+
+  if (loading) {
+    return (
+      <View style={styles.center}>
+        <ActivityIndicator color={colors.primary} size="large" />
+      </View>
+    );
+  }
+
+  if (!entry) {
+    return (
+      <View style={styles.center}>
+        <Text style={styles.errorTitle}>Nothing found</Text>
+        <Text style={styles.errorText}>{error}</Text>
+        <Button label="Back to search" variant="secondary" onPress={() => navigation.goBack()} />
+      </View>
+    );
+  }
+
+  const confirmRemove = () =>
+    Alert.alert('Remove word?', `"${entry.word}" and its review history will be deleted.`, [
+      { text: 'Cancel', style: 'cancel' },
+      { text: 'Remove', style: 'destructive', onPress: () => removeWord(wordId(entry.word)) },
+    ]);
+
+  return (
+    <ScrollView style={styles.container} contentContainerStyle={styles.content}>
+      <View style={styles.header}>
+        <View style={{ flex: 1 }}>
+          <Text style={styles.word}>{entry.word}</Text>
+          {!!entry.phonetic && <Text style={styles.phonetic}>{entry.phonetic}</Text>}
+        </View>
+        <Pressable
+          accessibilityLabel="Say the word"
+          onPress={() => Speech.speak(entry.word, { language: 'en-US' })}
+          style={styles.speak}
+        >
+          <Text style={styles.speakIcon}>🔊</Text>
+        </Pressable>
+      </View>
+
+      {saved ? (
+        <View style={styles.savedBox}>
+          <Text style={styles.savedText}>Saved · {dueLabel(saved.srs.dueDate, new Date())}</Text>
+          <Pressable onPress={confirmRemove}>
+            <Text style={styles.remove}>Remove</Text>
+          </Pressable>
+        </View>
+      ) : (
+        <Button label="Save word" onPress={() => addWord(entry)} style={{ marginBottom: spacing.lg }} />
+      )}
+
+      <SenseList senses={entry.senses} />
+      <Text style={styles.credit}>Definitions from Wiktionary via the Free Dictionary API.</Text>
+    </ScrollView>
+  );
+}
+
+const styles = StyleSheet.create({
+  container: { flex: 1, backgroundColor: colors.background },
+  content: { padding: spacing.lg, paddingBottom: spacing.xl * 2 },
+  center: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+    padding: spacing.xl,
+    backgroundColor: colors.background,
+    gap: spacing.md,
+  },
+  header: { flexDirection: 'row', alignItems: 'center', marginBottom: spacing.lg },
+  word: { fontSize: 34, fontWeight: '700', color: colors.text },
+  phonetic: { fontSize: 17, color: colors.muted, marginTop: 2 },
+  speak: {
+    width: 48,
+    height: 48,
+    borderRadius: 24,
+    backgroundColor: colors.primarySoft,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  speakIcon: { fontSize: 22 },
+  savedBox: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    backgroundColor: colors.primarySoft,
+    borderRadius: radius.md,
+    padding: spacing.md,
+    marginBottom: spacing.lg,
+  },
+  savedText: { color: colors.primary, fontWeight: '600', fontSize: 15 },
+  remove: { color: colors.danger, fontWeight: '600', fontSize: 15 },
+  errorTitle: { fontSize: 22, fontWeight: '700', color: colors.text },
+  errorText: { fontSize: 15, color: colors.muted, textAlign: 'center' },
+  credit: { fontSize: 12, color: colors.muted, marginTop: spacing.lg },
+});

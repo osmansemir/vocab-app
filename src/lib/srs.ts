@@ -1,0 +1,83 @@
+import { addDays, dayKey } from './dates';
+import type { SavedWord, SrsState } from './types';
+
+/**
+ * Spaced repetition based on SM-2 (the SuperMemo 2 algorithm used by Anki).
+ * Each review is graded with one of four buttons; the grade moves the
+ * ease factor and sets how many days until the word comes back.
+ */
+export type Grade = 'again' | 'hard' | 'good' | 'easy';
+
+export const GRADES: Grade[] = ['again', 'hard', 'good', 'easy'];
+
+/** SM-2 quality score (0-5) for each button. */
+const QUALITY: Record<Grade, number> = { again: 1, hard: 3, good: 4, easy: 5 };
+
+export const MIN_EASE = 1.3;
+export const START_EASE = 2.5;
+export const MAX_INTERVAL_DAYS = 365 * 3;
+
+/** A newly saved word is due the same day, so you review it while it's fresh. */
+export function newSrsState(now: Date): SrsState {
+  return {
+    repetitions: 0,
+    intervalDays: 0,
+    ease: START_EASE,
+    dueDate: dayKey(now),
+    lapses: 0,
+  };
+}
+
+function nextEase(ease: number, quality: number): number {
+  const delta = 0.1 - (5 - quality) * (0.08 + (5 - quality) * 0.02);
+  return Math.max(MIN_EASE, Math.round((ease + delta) * 100) / 100);
+}
+
+/** The interval (in days) that a grade would give, without changing anything. */
+export function previewInterval(state: SrsState, grade: Grade): number {
+  if (grade === 'again') return 1;
+
+  const { repetitions, intervalDays, ease } = state;
+  let days: number;
+  if (repetitions === 0) {
+    days = grade === 'easy' ? 4 : 1;
+  } else if (repetitions === 1) {
+    days = grade === 'easy' ? 8 : grade === 'hard' ? 3 : 6;
+  } else {
+    const base = Math.max(1, intervalDays);
+    const factor = grade === 'hard' ? 1.2 : grade === 'easy' ? ease * 1.3 : ease;
+    days = Math.round(base * factor);
+    // Always move forward by at least a day on a pass.
+    days = Math.max(days, base + 1);
+  }
+  return Math.min(days, MAX_INTERVAL_DAYS);
+}
+
+export function review(state: SrsState, grade: Grade, now: Date): SrsState {
+  const quality = QUALITY[grade];
+  const intervalDays = previewInterval(state, grade);
+  const passed = grade !== 'again';
+
+  return {
+    repetitions: passed ? state.repetitions + 1 : 0,
+    intervalDays,
+    ease: nextEase(state.ease, quality),
+    dueDate: dayKey(addDays(now, intervalDays)),
+    lapses: passed ? state.lapses : state.lapses + 1,
+    lastReviewedAt: now.toISOString(),
+  };
+}
+
+export function isDue(word: Pick<SavedWord, 'srs'>, now: Date): boolean {
+  return word.srs.dueDate <= dayKey(now);
+}
+
+/** Words due today or earlier, most overdue first, then oldest saved first. */
+export function dueWords(words: SavedWord[], now: Date): SavedWord[] {
+  return words
+    .filter((w) => isDue(w, now))
+    .sort(
+      (a, b) =>
+        a.srs.dueDate.localeCompare(b.srs.dueDate) || a.savedAt.localeCompare(b.savedAt),
+    );
+}
