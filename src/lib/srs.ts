@@ -92,3 +92,10 @@ export function sessionQueue(words: SavedWord[], now: Date, max: number | null):
   const ids = dueWords(words, now).map((w) => w.id);
   return max === null ? ids : ids.slice(0, max);
 }
+
+/** "10 of 30 words to review" when the card limit applies, else "30 words to review". */
+export function sessionPrompt(dueCount: number, max: number | null): string {
+  const size = max === null ? dueCount : Math.min(dueCount, max);
+  const noun = dueCount === 1 ? 'word' : 'words';
+  return size < dueCount ? `${size} of ${dueCount} ${noun} to review` : `${dueCount} ${noun} to review`;
+}

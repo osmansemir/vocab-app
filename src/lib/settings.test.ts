@@ -1,4 +1,4 @@
-import { DEFAULT_SETTINGS, migrateLegacyReminder, nextFreeTime, parseSettings } from './settings';
+import { DEFAULT_SETTINGS, migrateLegacyReminder, nextFreeTime, parseSettings, replaceTime } from './settings';
 
 const t = (hour: number, minute = 0) => ({ hour, minute });
 
@@ -44,5 +44,19 @@ describe('nextFreeTime', () => {
     expect(nextFreeTime([])).toEqual(t(20));
     expect(nextFreeTime([t(20)])).toEqual(t(0));
     expect(nextFreeTime([t(0), t(8), t(20)])).toBeNull();
+  });
+});
+
+describe('replaceTime', () => {
+  it('changes one reminder and keeps the list sorted', () => {
+    expect(replaceTime([t(8), t(20)], 0, t(21))).toEqual([t(20), t(21)]);
+  });
+
+  it('refuses a time another reminder already has, instead of dropping one', () => {
+    expect(replaceTime([t(8), t(20)], 0, t(20))).toBeNull();
+  });
+
+  it('allows picking the same time again for the same reminder', () => {
+    expect(replaceTime([t(8), t(20)], 1, t(20))).toEqual([t(8), t(20)]);
   });
 });

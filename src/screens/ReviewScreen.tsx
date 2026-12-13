@@ -6,7 +6,7 @@ import { Button } from '../components/Button';
 import { SenseList } from '../components/SenseList';
 import { useWords } from '../context/WordsContext';
 import { daysUntil, formatInterval } from '../lib/dates';
-import { dueWords, GRADES, previewInterval, sessionQueue, type Grade } from '../lib/srs';
+import { dueWords, GRADES, previewInterval, sessionPrompt, sessionQueue, type Grade } from '../lib/srs';
 import type { TabParamList } from '../navigation';
 import { colors, radius, spacing } from '../theme';
 
@@ -107,7 +107,7 @@ function DoneView({
   dueNow: number;
   onStart: () => void;
 }) {
-  const { words } = useWords();
+  const { words, settings } = useWords();
   const now = new Date();
   const upcoming = words
     .map((w) => daysUntil(w.srs.dueDate, now))
@@ -123,7 +123,7 @@ function DoneView({
         </>
       ) : dueNow > 0 ? (
         <>
-          <Text style={styles.doneTitle}>{dueNow} words to review</Text>
+          <Text style={styles.doneTitle}>{sessionPrompt(dueNow, settings.maxCardsPerSession)}</Text>
           <Button label="Start review" onPress={onStart} style={{ marginTop: spacing.lg }} />
         </>
       ) : (

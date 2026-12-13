@@ -6,6 +6,7 @@ import {
   newSrsState,
   previewInterval,
   review,
+  sessionPrompt,
   sessionQueue,
   type Grade,
 } from './srs';
@@ -165,5 +166,12 @@ describe('due words', () => {
     const list = ['e', 'd', 'c', 'b', 'a'].map((id, i) => word(id, `2027-02-0${i + 1}`));
     expect(sessionQueue(list, now, 3)).toEqual(['e', 'd', 'c']);
     expect(sessionQueue(list, now, null)).toEqual(['e', 'd', 'c', 'b', 'a']);
+  });
+
+  it('describes the next session with the card limit applied', () => {
+    expect(sessionPrompt(30, 10)).toBe('10 of 30 words to review');
+    expect(sessionPrompt(5, null)).toBe('5 words to review');
+    expect(sessionPrompt(5, 10)).toBe('5 words to review');
+    expect(sessionPrompt(1, null)).toBe('1 word to review');
   });
 });

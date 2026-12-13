@@ -79,3 +79,13 @@ export function nextFreeTime(times: ReminderTime[]): ReminderTime | null {
   }
   return null;
 }
+
+/**
+ * The list with reminder `index` moved to `time`, sorted. Null if another
+ * reminder already has that time, so changing a time never drops a reminder.
+ */
+export function replaceTime(times: ReminderTime[], index: number, time: ReminderTime): ReminderTime[] | null {
+  const clash = times.some((t, i) => i !== index && minutesOf(t) === minutesOf(time));
+  if (clash) return null;
+  return normalizeTimes(times.map((t, i) => (i === index ? time : t)));
+}

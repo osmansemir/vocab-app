@@ -8,6 +8,7 @@ import {
   MAX_CARDS_OPTIONS,
   MAX_REMINDERS,
   nextFreeTime,
+  replaceTime,
   type Pace,
   type Pronunciation,
   type ReminderTime,
@@ -55,8 +56,12 @@ export function SettingsScreen() {
     DateTimePickerAndroid.open({
       mode: 'time',
       value,
-      onValueChange: (_event, date) =>
-        saveTimes(times.map((t, i) => (i === index ? { hour: date.getHours(), minute: date.getMinutes() } : t))),
+      onValueChange: (_event, date) => {
+        const time = { hour: date.getHours(), minute: date.getMinutes() };
+        const next = replaceTime(times, index, time);
+        if (next) saveTimes(next);
+        else Alert.alert('Already set', `You already have a reminder at ${formatTime(time.hour, time.minute)}.`);
+      },
     });
   };
 
