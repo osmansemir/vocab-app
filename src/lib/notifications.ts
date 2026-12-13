@@ -1,6 +1,14 @@
 import * as Notifications from 'expo-notifications';
 import { Platform } from 'react-native';
-import { planReminders, reminderBody } from './reminderPlan';
+import {
+  notificationBody,
+  notificationTitle,
+  planNotifications,
+  planReminders,
+  reminderBody,
+  reminderDaysAhead,
+} from './reminderPlan';
+import type { Settings } from './settings';
 import type { ReminderSettings, SavedWord } from './types';
 
 const CHANNEL_ID = 'review-reminders';
@@ -60,6 +68,46 @@ export function applyReminder(
 ): Promise<boolean> {
   if (Platform.OS === 'web') return Promise.resolve(false);
   const run = queue.then(() => scheduleReminders(settings, words, askIfNeeded));
+  queue = run.catch(() => {});
+  return run;
+}
+
+async function scheduleNotifications(
+  settings: Settings,
+  words: SavedWord[],
+  askIfNeeded: boolean,
+): Promise<boolean> {
+  await Notifications.cancelAllScheduledNotificationsAsync();
+  const count = settings.reminderTimes.length;
+  if (count === 0) return true;
+  if (!(await ensurePermission(askIfNeeded))) return false;
+
+  const daysAhead = reminderDaysAhead(Platform.OS, count);
+  for (const { date, dueCount, firstWord } of planNotifications(words, settings, new Date(), daysAhead)) {
+    await Notifications.scheduleNotificationAsync({
+      content: {
+        title: notificationTitle(dueCount),
+        body: notificationBody(firstWord, dueCount),
+        data: { screen: 'Review' },
+      },
+      trigger: { type: Notifications.SchedulableTriggerInputTypes.DATE, date, channelId: CHANNEL_ID },
+    });
+  }
+  return true;
+}
+
+/**
+ * Replace the scheduled notifications with one at each reminder time on days
+ * that have words due. Only asks for permission when `askIfNeeded` is set.
+ * Returns false if the phone doesn't allow notifications.
+ */
+export function applyReminders(
+  settings: Settings,
+  words: SavedWord[],
+  { askIfNeeded = false } = {},
+): Promise<boolean> {
+  if (Platform.OS === 'web') return Promise.resolve(false);
+  const run = queue.then(() => scheduleNotifications(settings, words, askIfNeeded));
   queue = run.catch(() => {});
   return run;
 }
