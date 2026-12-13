@@ -1,4 +1,8 @@
-# Vocab
+<p align="center"><img src="assets/brand/logo.png" alt="Vocahoarder" width="480"></p>
+
+# Vocahoarder
+
+**Collect words. Keep them forever.**
 
 A small Android app for building vocabulary. Look up a new word, save it, and
 review it later as flashcards that come back just before you'd forget them.
@@ -73,9 +77,15 @@ phone. The `preview` profile in `eas.json` builds an APK; `production` builds an
 ## Develop
 
 ```bash
-npm test           # scheduler and dictionary tests (Jest)
+npm test           # scheduler, settings, reminders and theme tests (Jest)
 npm run typecheck  # TypeScript
 ```
+
+Colours, type sizes and fonts live in `src/theme.ts`; a test checks every text
+colour against its background for WCAG AA contrast. The app icons and splash
+image are made from the two originals in `assets/brand/` (the full logo and the
+chest on its own) by `scripts/make-brand-assets.sh`, which needs ImageMagick 7.
+Re-run it after replacing either original.
 
 ```
 App.tsx                      tabs and stacks (React Navigation)
