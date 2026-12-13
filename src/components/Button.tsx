@@ -1,6 +1,6 @@
 import React from 'react';
 import { Pressable, StyleSheet, Text, type ViewStyle } from 'react-native';
-import { colors, radius, spacing } from '../theme';
+import { colors, fonts, fontSize, radius, spacing } from '../theme';
 
 type Props = {
   label: string;
@@ -28,7 +28,7 @@ export function Button({ label, onPress, variant = 'primary', disabled, style }:
       <Text
         style={[
           styles.label,
-          { color: filled ? '#fff' : variant === 'danger' ? colors.danger : colors.primary },
+          { color: filled ? colors.onPrimary : variant === 'danger' ? colors.danger : colors.primary },
         ]}
       >
         {label}
@@ -47,5 +47,5 @@ const styles = StyleSheet.create({
   },
   primary: { backgroundColor: colors.primary, borderColor: colors.primary },
   outline: { backgroundColor: 'transparent', borderColor: colors.primary },
-  label: { fontSize: 16, fontWeight: '600' },
+  label: { fontSize: fontSize.body, fontFamily: fonts.displaySemi },
 });

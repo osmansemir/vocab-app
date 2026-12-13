@@ -99,3 +99,8 @@ export function sessionPrompt(dueCount: number, max: number | null): string {
   const noun = dueCount === 1 ? 'word' : 'words';
   return size < dueCount ? `${size} of ${dueCount} ${noun} to review` : `${dueCount} ${noun} to review`;
 }
+
+/** The caught-up title after a session: "12 words hoarded today". */
+export function hoardedMessage(count: number): string {
+  return `${count} ${count === 1 ? 'word' : 'words'} hoarded today`;
+}

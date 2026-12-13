@@ -1,7 +1,7 @@
 import React from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import type { Sense } from '../lib/types';
-import { colors, spacing } from '../theme';
+import { colors, fonts, fontSize, spacing } from '../theme';
 
 /** Definitions grouped by part of speech, each with its example sentence. */
 export function SenseList({ senses, limit }: { senses: Sense[]; limit?: number }) {
@@ -38,15 +38,15 @@ export function SenseList({ senses, limit }: { senses: Sense[]; limit?: number }
 const styles = StyleSheet.create({
   group: { marginBottom: spacing.lg },
   pos: {
-    fontSize: 13,
-    fontWeight: '700',
-    color: colors.primary,
+    fontSize: fontSize.caption,
+    fontFamily: fonts.display,
+    color: colors.goldDeep,
     textTransform: 'uppercase',
     letterSpacing: 0.6,
     marginBottom: spacing.sm,
   },
   sense: { marginBottom: spacing.md },
-  definition: { fontSize: 16, lineHeight: 23, color: colors.text },
-  example: { fontSize: 15, lineHeight: 21, color: colors.muted, fontStyle: 'italic', marginTop: 4 },
-  synonyms: { fontSize: 13, color: colors.muted, marginTop: 4 },
+  definition: { fontSize: fontSize.body, lineHeight: 23, color: colors.text },
+  example: { fontSize: fontSize.small, lineHeight: 21, color: colors.muted, fontStyle: 'italic', marginTop: 4 },
+  synonyms: { fontSize: fontSize.caption, color: colors.muted, marginTop: 4 },
 });

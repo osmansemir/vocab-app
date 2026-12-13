@@ -5,7 +5,7 @@ import { useWords } from '../context/WordsContext';
 import { dueLabel } from '../lib/dates';
 import { isDue } from '../lib/srs';
 import type { WordStackParamList } from '../navigation';
-import { colors, radius, spacing } from '../theme';
+import { colors, fonts, fontSize, radius, spacing } from '../theme';
 
 type Props = NativeStackScreenProps<WordStackParamList, 'WordsHome'>;
 
@@ -78,7 +78,7 @@ const styles = StyleSheet.create({
     borderRadius: radius.md,
     paddingHorizontal: spacing.lg,
     paddingVertical: spacing.sm,
-    fontSize: 16,
+    fontSize: fontSize.body,
     color: colors.text,
     marginVertical: spacing.md,
   },
@@ -89,10 +89,10 @@ const styles = StyleSheet.create({
     marginBottom: spacing.sm,
   },
   rowTop: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
-  word: { fontSize: 17, fontWeight: '600', color: colors.text, flexShrink: 1 },
-  due: { fontSize: 13, color: colors.muted, marginLeft: spacing.sm },
-  dueNow: { color: colors.primary, fontWeight: '600' },
-  def: { fontSize: 14, color: colors.muted, marginTop: 4, lineHeight: 20 },
+  word: { fontSize: fontSize.heading, fontFamily: fonts.displaySemi, color: colors.text, flexShrink: 1 },
+  due: { fontSize: fontSize.caption, color: colors.muted, marginLeft: spacing.sm },
+  dueNow: { color: colors.goldDeep, fontWeight: '700' },
+  def: { fontSize: fontSize.small, color: colors.muted, marginTop: 4, lineHeight: 20 },
   empty: {
     flex: 1,
     alignItems: 'center',
@@ -100,6 +100,6 @@ const styles = StyleSheet.create({
     padding: spacing.xl,
     backgroundColor: colors.background,
   },
-  emptyTitle: { fontSize: 20, fontWeight: '700', color: colors.text },
-  emptyText: { fontSize: 15, color: colors.muted, marginTop: spacing.sm, textAlign: 'center' },
+  emptyTitle: { fontSize: fontSize.title, fontFamily: fonts.display, color: colors.text },
+  emptyText: { fontSize: fontSize.small, color: colors.muted, marginTop: spacing.sm, textAlign: 'center' },
 });

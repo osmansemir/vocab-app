@@ -13,7 +13,7 @@ import {
   type Pronunciation,
   type ReminderTime,
 } from '../lib/settings';
-import { colors, radius, spacing } from '../theme';
+import { colors, fonts, fontSize, radius, spacing } from '../theme';
 
 const PACE_OPTIONS: { value: Pace; label: string }[] = [
   { value: 'relaxed', label: 'Relaxed' },
@@ -180,14 +180,14 @@ const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: colors.background },
   content: { padding: spacing.lg, gap: spacing.lg },
   section: { backgroundColor: colors.card, borderRadius: radius.lg, padding: spacing.lg, gap: spacing.sm },
-  sectionTitle: { fontSize: 16, fontWeight: '600', color: colors.text, marginBottom: spacing.xs },
-  label: { fontSize: 15, color: colors.text },
-  hint: { fontSize: 13, color: colors.muted },
+  sectionTitle: { fontSize: fontSize.heading, fontFamily: fonts.display, color: colors.text, marginBottom: spacing.xs },
+  label: { fontSize: fontSize.body, color: colors.text },
+  hint: { fontSize: fontSize.small, color: colors.muted },
   timeRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   timeButton: { paddingVertical: spacing.xs },
-  time: { fontSize: 22, fontWeight: '600', color: colors.text },
-  remove: { fontSize: 18, color: colors.muted, paddingHorizontal: spacing.sm },
-  add: { fontSize: 15, fontWeight: '600', color: colors.primary, paddingVertical: spacing.sm },
+  time: { fontSize: fontSize.title, fontFamily: fonts.displaySemi, color: colors.text },
+  remove: { fontSize: fontSize.heading, color: colors.muted, paddingHorizontal: spacing.sm },
+  add: { fontSize: fontSize.body, fontFamily: fonts.displaySemi, color: colors.primary, paddingVertical: spacing.sm },
   segmented: {
     flexDirection: 'row',
     borderWidth: 1,
@@ -196,7 +196,7 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
   },
   segment: { flex: 1, paddingVertical: spacing.sm, alignItems: 'center' },
-  segmentSelected: { backgroundColor: colors.primary },
-  segmentText: { fontSize: 14, color: colors.text },
-  segmentTextSelected: { color: '#fff', fontWeight: '600' },
+  segmentSelected: { backgroundColor: colors.gold },
+  segmentText: { fontSize: fontSize.small, color: colors.text },
+  segmentTextSelected: { color: colors.onGold, fontFamily: fonts.displaySemi },
 });

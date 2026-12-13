@@ -5,7 +5,7 @@ import { Button } from '../components/Button';
 import { useWords } from '../context/WordsContext';
 import { normalizeQuery } from '../lib/dictionary';
 import type { WordStackParamList } from '../navigation';
-import { colors, radius, spacing } from '../theme';
+import { colors, fonts, fontSize, radius, spacing } from '../theme';
 
 type Props = NativeStackScreenProps<WordStackParamList, 'SearchHome'>;
 
@@ -63,8 +63,8 @@ export function SearchScreen({ navigation }: Props) {
 
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: colors.background, padding: spacing.lg },
-  title: { fontSize: 26, fontWeight: '700', color: colors.text, marginTop: spacing.sm },
-  subtitle: { fontSize: 15, color: colors.muted, marginTop: spacing.xs, marginBottom: spacing.lg },
+  title: { fontSize: fontSize.title, fontFamily: fonts.display, color: colors.text, marginTop: spacing.sm },
+  subtitle: { fontSize: fontSize.small, color: colors.muted, marginTop: spacing.xs, marginBottom: spacing.lg },
   input: {
     backgroundColor: colors.card,
     borderColor: colors.border,
@@ -72,14 +72,14 @@ const styles = StyleSheet.create({
     borderRadius: radius.md,
     paddingHorizontal: spacing.lg,
     paddingVertical: spacing.md,
-    fontSize: 18,
+    fontSize: fontSize.heading,
     color: colors.text,
     marginBottom: spacing.md,
   },
   section: {
-    fontSize: 13,
-    fontWeight: '700',
-    color: colors.muted,
+    fontSize: fontSize.caption,
+    fontFamily: fonts.display,
+    color: colors.goldDeep,
     textTransform: 'uppercase',
     marginTop: spacing.xl,
     marginBottom: spacing.sm,
@@ -90,6 +90,6 @@ const styles = StyleSheet.create({
     padding: spacing.md,
     marginBottom: spacing.sm,
   },
-  recentWord: { fontSize: 16, fontWeight: '600', color: colors.text },
-  recentDef: { fontSize: 14, color: colors.muted, marginTop: 2 },
+  recentWord: { fontSize: fontSize.body, fontFamily: fonts.displaySemi, color: colors.text },
+  recentDef: { fontSize: fontSize.small, color: colors.muted, marginTop: 2 },
 });

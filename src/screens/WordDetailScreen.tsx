@@ -9,7 +9,7 @@ import { dueLabel } from '../lib/dates';
 import { lookUpWord } from '../lib/dictionary';
 import type { WordEntry } from '../lib/types';
 import type { WordStackParamList } from '../navigation';
-import { colors, radius, spacing } from '../theme';
+import { colors, fonts, fontSize, radius, spacing } from '../theme';
 
 type Props = NativeStackScreenProps<WordStackParamList, 'WordDetail'>;
 
@@ -69,7 +69,9 @@ export function WordDetailScreen({ route, navigation }: Props) {
     <ScrollView style={styles.container} contentContainerStyle={styles.content}>
       <View style={styles.header}>
         <View style={{ flex: 1 }}>
-          <Text style={styles.word}>{entry.word}</Text>
+          <Text style={styles.word} numberOfLines={2} adjustsFontSizeToFit minimumFontScale={0.6}>
+            {entry.word}
+          </Text>
           {!!entry.phonetic && <Text style={styles.phonetic}>{entry.phonetic}</Text>}
         </View>
         <Pressable
@@ -110,8 +112,8 @@ const styles = StyleSheet.create({
     gap: spacing.md,
   },
   header: { flexDirection: 'row', alignItems: 'center', marginBottom: spacing.lg },
-  word: { fontSize: 34, fontWeight: '700', color: colors.text },
-  phonetic: { fontSize: 17, color: colors.muted, marginTop: 2 },
+  word: { fontSize: fontSize.display, fontFamily: fonts.display, color: colors.text },
+  phonetic: { fontSize: fontSize.body, color: colors.muted, marginTop: 2 },
   speak: {
     width: 48,
     height: 48,
@@ -130,9 +132,9 @@ const styles = StyleSheet.create({
     padding: spacing.md,
     marginBottom: spacing.lg,
   },
-  savedText: { color: colors.primary, fontWeight: '600', fontSize: 15 },
-  remove: { color: colors.danger, fontWeight: '600', fontSize: 15 },
-  errorTitle: { fontSize: 22, fontWeight: '700', color: colors.text },
-  errorText: { fontSize: 15, color: colors.muted, textAlign: 'center' },
-  credit: { fontSize: 12, color: colors.muted, marginTop: spacing.lg },
+  savedText: { color: colors.primary, fontWeight: '600', fontSize: fontSize.small },
+  remove: { color: colors.danger, fontWeight: '600', fontSize: fontSize.small },
+  errorTitle: { fontSize: fontSize.title, fontFamily: fonts.display, color: colors.text },
+  errorText: { fontSize: fontSize.small, color: colors.muted, textAlign: 'center' },
+  credit: { fontSize: fontSize.caption, color: colors.muted, marginTop: spacing.lg },
 });

@@ -1,6 +1,7 @@
 import { dayKey } from './dates';
 import {
   dueWords,
+  hoardedMessage,
   isDue,
   MIN_EASE,
   newSrsState,
@@ -173,5 +174,12 @@ describe('due words', () => {
     expect(sessionPrompt(5, null)).toBe('5 words to review');
     expect(sessionPrompt(5, 10)).toBe('5 words to review');
     expect(sessionPrompt(1, null)).toBe('1 word to review');
+  });
+});
+
+describe('hoardedMessage', () => {
+  it('counts the words reviewed today, singular for one', () => {
+    expect(hoardedMessage(12)).toBe('12 words hoarded today');
+    expect(hoardedMessage(1)).toBe('1 word hoarded today');
   });
 });

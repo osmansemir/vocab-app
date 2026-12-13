@@ -1,14 +1,16 @@
 import type { BottomTabScreenProps } from '@react-navigation/bottom-tabs';
 import * as Speech from 'expo-speech';
 import React, { useEffect, useMemo, useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Image, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { Button } from '../components/Button';
 import { SenseList } from '../components/SenseList';
 import { useWords } from '../context/WordsContext';
 import { daysUntil, formatInterval } from '../lib/dates';
-import { dueWords, GRADES, previewInterval, sessionPrompt, sessionQueue, type Grade } from '../lib/srs';
+import { dueWords, GRADES, hoardedMessage, previewInterval, sessionPrompt, sessionQueue, type Grade } from '../lib/srs';
 import type { TabParamList } from '../navigation';
-import { colors, radius, spacing } from '../theme';
+import { colors, fonts, fontSize, radius, spacing } from '../theme';
+
+const chest = require('../../assets/brand/chest.png');
 
 const GRADE_LABEL: Record<Grade, string> = { again: 'Again', hard: 'Hard', good: 'Good', easy: 'Easy' };
 
@@ -64,7 +66,9 @@ export function ReviewScreen({ route }: Props) {
     <View style={styles.container}>
       <Text style={styles.progress}>{queue.length} left</Text>
       <ScrollView style={styles.card} contentContainerStyle={styles.cardContent}>
-        <Text style={styles.word}>{current.word}</Text>
+        <Text style={styles.word} numberOfLines={2} adjustsFontSizeToFit minimumFontScale={0.6}>
+          {current.word}
+        </Text>
         {!!current.phonetic && <Text style={styles.phonetic}>{current.phonetic}</Text>}
         <Pressable onPress={() => Speech.speak(current.word, { language: settings.pronunciation })}>
           <Text style={styles.speak}>🔊 Say it</Text>
@@ -116,6 +120,8 @@ function DoneView({
 
   return (
     <ScrollView style={styles.container} contentContainerStyle={styles.doneContent}>
+      <Image source={chest} style={styles.chest} accessibilityIgnoresInvertColors />
+      <View style={styles.swoosh} />
       {words.length === 0 ? (
         <>
           <Text style={styles.doneTitle}>No cards yet</Text>
@@ -129,7 +135,7 @@ function DoneView({
       ) : (
         <>
           <Text style={styles.doneTitle}>
-            {reviewedCount > 0 ? `Nice, ${reviewedCount} cards done` : 'All caught up'}
+            {reviewedCount > 0 ? hoardedMessage(reviewedCount) : 'All caught up'}
           </Text>
           <Text style={styles.doneText}>
             {upcoming.length > 0
@@ -144,13 +150,19 @@ function DoneView({
 
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: colors.background, padding: spacing.lg },
-  progress: { fontSize: 14, color: colors.muted, textAlign: 'right', marginBottom: spacing.sm },
+  progress: { fontSize: fontSize.small, color: colors.muted, textAlign: 'right', marginBottom: spacing.sm },
   card: { flex: 1, backgroundColor: colors.card, borderRadius: radius.lg, marginBottom: spacing.lg },
   cardContent: { padding: spacing.xl, alignItems: 'stretch' },
-  word: { fontSize: 36, fontWeight: '700', color: colors.text, textAlign: 'center', marginTop: spacing.xl },
-  phonetic: { fontSize: 17, color: colors.muted, textAlign: 'center', marginTop: spacing.xs },
-  speak: { color: colors.primary, textAlign: 'center', marginTop: spacing.md, fontSize: 15 },
-  hint: { color: colors.muted, textAlign: 'center', marginTop: spacing.xl * 2, fontSize: 15 },
+  word: {
+    fontSize: fontSize.display,
+    fontFamily: fonts.display,
+    color: colors.text,
+    textAlign: 'center',
+    marginTop: spacing.xl,
+  },
+  phonetic: { fontSize: fontSize.body, color: colors.muted, textAlign: 'center', marginTop: spacing.xs },
+  speak: { color: colors.primary, textAlign: 'center', marginTop: spacing.md, fontSize: fontSize.small },
+  hint: { color: colors.muted, textAlign: 'center', marginTop: spacing.xl * 2, fontSize: fontSize.small },
   answer: { marginTop: spacing.xl, borderTopWidth: 1, borderTopColor: colors.border, paddingTop: spacing.lg },
   grades: { flexDirection: 'row', gap: spacing.sm },
   gradeBtn: {
@@ -161,9 +173,18 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     backgroundColor: colors.card,
   },
-  gradeLabel: { fontSize: 15, fontWeight: '700' },
-  gradeNext: { fontSize: 12, color: colors.muted, marginTop: 2 },
-  doneContent: { paddingTop: spacing.xl * 2, paddingBottom: spacing.xl },
-  doneTitle: { fontSize: 24, fontWeight: '700', color: colors.text, textAlign: 'center' },
-  doneText: { fontSize: 15, color: colors.muted, textAlign: 'center', marginTop: spacing.sm },
+  gradeLabel: { fontSize: fontSize.body, fontFamily: fonts.display },
+  gradeNext: { fontSize: fontSize.caption, color: colors.muted, marginTop: 2 },
+  doneContent: { paddingTop: spacing.xl, paddingBottom: spacing.xl, alignItems: 'center' },
+  chest: { width: 160, height: 113 },
+  swoosh: {
+    width: 120,
+    height: 6,
+    borderRadius: 3,
+    backgroundColor: colors.gold,
+    marginTop: spacing.sm,
+    marginBottom: spacing.lg,
+  },
+  doneTitle: { fontSize: fontSize.title, fontFamily: fonts.display, color: colors.text, textAlign: 'center' },
+  doneText: { fontSize: fontSize.small, color: colors.muted, textAlign: 'center', marginTop: spacing.sm },
 });
