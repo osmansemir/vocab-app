@@ -18,7 +18,10 @@ Built with Expo (SDK 58), React Native and TypeScript.
   when the word will come back. "Again" shows the card once more at the end of the
   session and brings it back tomorrow.
 - **Daily reminder:** a notification at a time you pick (8:00 PM by default),
-  set from the Review tab when you're done.
+  only on days that have words due, saying how many are waiting. Set it from the
+  Review tab when you're done: tap the time to pick one, or use − / + to move it
+  by 15 minutes. Reminders are planned 30 days ahead and replanned whenever your
+  words change, so open the app at least once a month to keep them coming.
 
 ## Scheduling
 
@@ -73,7 +76,8 @@ src/context/WordsContext.tsx saved words, grading, reminder settings
 src/lib/dictionary.ts        Free Dictionary API client and parser
 src/lib/srs.ts               SM-2 scheduler
 src/lib/storage.ts           AsyncStorage persistence
-src/lib/notifications.ts     daily reminder (expo-notifications)
+src/lib/reminderPlan.ts      which days get a reminder, and its text
+src/lib/notifications.ts     schedules the reminders (expo-notifications)
 src/screens/                 Search, WordDetail, Words, Review
 ```
 

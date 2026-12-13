@@ -1,6 +1,7 @@
+import { DateTimePickerAndroid } from '@react-native-community/datetimepicker';
 import * as Speech from 'expo-speech';
 import React, { useEffect, useMemo, useState } from 'react';
-import { Alert, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Alert, Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { Button } from '../components/Button';
 import { SenseList } from '../components/SenseList';
 import { useWords } from '../context/WordsContext';
@@ -8,6 +9,9 @@ import { daysUntil, formatInterval } from '../lib/dates';
 import { formatTime } from '../lib/notifications';
 import { dueWords, GRADES, previewInterval, type Grade } from '../lib/srs';
 import { colors, radius, spacing } from '../theme';
+
+const STEP_MINUTES = 15;
+const MINUTES_PER_DAY = 24 * 60;
 
 const GRADE_LABEL: Record<Grade, string> = { again: 'Again', hard: 'Hard', good: 'Good', easy: 'Easy' };
 
@@ -103,9 +107,22 @@ function DoneView({
     .filter((d) => d > 0)
     .sort((a, b) => a - b);
 
-  const changeReminder = async (hourDelta: number) => {
-    const hour = (reminder.hour + hourDelta + 24) % 24;
-    await setReminder({ ...reminder, hour });
+  const setTime = (hour: number, minute: number) => setReminder({ ...reminder, hour, minute });
+
+  const nudgeTime = (minuteDelta: number) => {
+    const total = (reminder.hour * 60 + reminder.minute + minuteDelta + MINUTES_PER_DAY) % MINUTES_PER_DAY;
+    setTime(Math.floor(total / 60), total % 60);
+  };
+
+  const pickTime = () => {
+    if (Platform.OS !== 'android') return;
+    const value = new Date();
+    value.setHours(reminder.hour, reminder.minute, 0, 0);
+    DateTimePickerAndroid.open({
+      mode: 'time',
+      value,
+      onValueChange: (_event, date) => setTime(date.getHours(), date.getMinutes()),
+    });
   };
 
   const toggleReminder = async () => {
@@ -143,13 +160,15 @@ function DoneView({
       <View style={styles.reminderBox}>
         <Text style={styles.reminderTitle}>Daily reminder</Text>
         <View style={styles.reminderRow}>
-          <Pressable onPress={() => changeReminder(-1)} style={styles.stepper}>
+          <Pressable onPress={() => nudgeTime(-STEP_MINUTES)} style={styles.stepper}>
             <Text style={styles.stepperText}>−</Text>
           </Pressable>
-          <Text style={[styles.reminderTime, !reminder.enabled && { color: colors.muted }]}>
-            {formatTime(reminder.hour, reminder.minute)}
-          </Text>
-          <Pressable onPress={() => changeReminder(1)} style={styles.stepper}>
+          <Pressable onPress={pickTime} accessibilityRole="button" accessibilityHint="Opens a time picker">
+            <Text style={[styles.reminderTime, !reminder.enabled && { color: colors.muted }]}>
+              {formatTime(reminder.hour, reminder.minute)}
+            </Text>
+          </Pressable>
+          <Pressable onPress={() => nudgeTime(STEP_MINUTES)} style={styles.stepper}>
             <Text style={styles.stepperText}>+</Text>
           </Pressable>
         </View>
