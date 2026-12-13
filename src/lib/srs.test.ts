@@ -86,6 +86,48 @@ describe('review', () => {
   });
 });
 
+describe('pace', () => {
+  const at = (repetitions: number, intervalDays: number, ease = 2.5): SrsState => ({
+    repetitions,
+    intervalDays,
+    ease,
+    dueDate: '2027-01-01',
+    lapses: 0,
+  });
+
+  it('leaves the first pass at 1 day for every pace', () => {
+    expect(previewInterval(at(0, 0), 'good', 'relaxed')).toBe(1);
+    expect(previewInterval(at(0, 0), 'good', 'intensive')).toBe(1);
+  });
+
+  it('scales the second pass: relaxed 8 days, intensive 5', () => {
+    expect(previewInterval(at(1, 1), 'good', 'relaxed')).toBe(8);
+    expect(previewInterval(at(1, 1), 'good', 'intensive')).toBe(5);
+  });
+
+  it('keeps "again" at 1 day for every pace', () => {
+    for (const pace of ['relaxed', 'normal', 'intensive'] as const) {
+      expect(previewInterval(at(4, 30), 'again', pace)).toBe(1);
+    }
+  });
+
+  it('still moves an intensive pass at least a day past the last gap', () => {
+    expect(previewInterval(at(3, 2, 1.3), 'hard', 'intensive')).toBe(3);
+  });
+
+  it('never lets a relaxed interval pass three years', () => {
+    expect(previewInterval(at(5, 1000), 'easy', 'relaxed')).toBe(1095);
+  });
+
+  it('review uses the same paced interval as previewInterval', () => {
+    const s = at(2, 6);
+    expect(review(s, 'good', day('2027-05-05'), 'relaxed').intervalDays).toBe(
+      previewInterval(s, 'good', 'relaxed'),
+    );
+    expect(review(s, 'good', day('2027-05-05'), 'relaxed').intervalDays).toBe(19);
+  });
+});
+
 describe('due words', () => {
   const word = (id: string, dueDate: string, savedAt = '2027-01-01T00:00:00Z'): SavedWord => ({
     id,

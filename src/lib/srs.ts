@@ -1,4 +1,5 @@
 import { addDays, dayKey } from './dates';
+import type { Pace } from './settings';
 import type { SavedWord, SrsState } from './types';
 
 /**
@@ -17,6 +18,9 @@ export const MIN_EASE = 1.3;
 export const START_EASE = 2.5;
 export const MAX_INTERVAL_DAYS = 365 * 3;
 
+/** How much longer (or shorter) each pace makes a passing interval. */
+export const PACE_FACTOR: Record<Pace, number> = { relaxed: 1.25, normal: 1, intensive: 0.8 };
+
 /** A newly saved word is due the same day, so you review it while it's fresh. */
 export function newSrsState(now: Date): SrsState {
   return {
@@ -34,28 +38,29 @@ function nextEase(ease: number, quality: number): number {
 }
 
 /** The interval (in days) that a grade would give, without changing anything. */
-export function previewInterval(state: SrsState, grade: Grade): number {
+export function previewInterval(state: SrsState, grade: Grade, pace: Pace = 'normal'): number {
   if (grade === 'again') return 1;
 
   const { repetitions, intervalDays, ease } = state;
+  const paced = (days: number) => Math.max(1, Math.round(days * PACE_FACTOR[pace]));
   let days: number;
   if (repetitions === 0) {
-    days = grade === 'easy' ? 4 : 1;
+    days = paced(grade === 'easy' ? 4 : 1);
   } else if (repetitions === 1) {
-    days = grade === 'easy' ? 8 : grade === 'hard' ? 3 : 6;
+    days = paced(grade === 'easy' ? 8 : grade === 'hard' ? 3 : 6);
   } else {
     const base = Math.max(1, intervalDays);
     const factor = grade === 'hard' ? 1.2 : grade === 'easy' ? ease * 1.3 : ease;
-    days = Math.round(base * factor);
+    days = paced(base * factor);
     // Always move forward by at least a day on a pass.
     days = Math.max(days, base + 1);
   }
   return Math.min(days, MAX_INTERVAL_DAYS);
 }
 
-export function review(state: SrsState, grade: Grade, now: Date): SrsState {
+export function review(state: SrsState, grade: Grade, now: Date, pace: Pace = 'normal'): SrsState {
   const quality = QUALITY[grade];
-  const intervalDays = previewInterval(state, grade);
+  const intervalDays = previewInterval(state, grade, pace);
   const passed = grade !== 'again';
 
   return {
@@ -73,7 +78,7 @@ export function isDue(word: Pick<SavedWord, 'srs'>, now: Date): boolean {
 }
 
 /** Words due today or earlier, most overdue first, then oldest saved first. */
-export function dueWords(words: SavedWord[], now: Date): SavedWord[] {
+export function dueWords<T extends Pick<SavedWord, 'srs' | 'savedAt'>>(words: T[], now: Date): T[] {
   return words
     .filter((w) => isDue(w, now))
     .sort(
