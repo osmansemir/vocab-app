@@ -55,4 +55,9 @@ magick "$LOGO" -crop 1536x895+0+0 +repage -fuzz 2% -fill white -opaque 'srgb(253
   -fuzz 5% -trim +repage -resize 620x620 -background white -gravity center -extent 1024x1024 \
   -alpha off -depth 8 splash-icon.png
 
+# Dark splash: the chest alone, since the name's navy letters vanish on a dark
+# background (set in app.json). Sized to fit the same circle.
+magick -size 1024x1024 xc:none \( "$tmp/chest.png" -resize 540x540 \) \
+  -gravity center -composite -depth 8 splash-icon-dark.png
+
 echo "Brand assets written to $(pwd)"
