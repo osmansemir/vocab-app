@@ -106,7 +106,7 @@ export function SearchScreen({ navigation }: Props) {
           level={wordOfDay.level}
           entry={wordOfDay.entry}
           saved={wordOfDay.saved}
-          lookupFailed={wordOfDay.lookupFailed}
+          lookupError={wordOfDay.lookupError}
           onOpen={() => openWord(wordOfDay.word)}
           onShuffle={wordOfDay.shuffle}
         />

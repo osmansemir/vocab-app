@@ -20,6 +20,11 @@ export class DictionaryUnavailableError extends Error {
   }
 }
 
+/** A Google search for a word's meaning, for words the dictionary doesn't have. */
+export function webSearchUrl(word: string): string {
+  return `https://www.google.com/search?q=${encodeURIComponent(`${word} meaning`)}`;
+}
+
 type ApiDefinition = { definition?: string; example?: string; synonyms?: string[] };
 type ApiMeaning = {
   partOfSpeech?: string;

@@ -1,6 +1,6 @@
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import React, { useEffect, useState } from 'react';
-import { ActivityIndicator, Alert, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Alert, Linking, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { AccentButtons } from '../components/AccentButtons';
 import { Button } from '../components/Button';
 import { SenseList } from '../components/SenseList';
@@ -8,13 +8,18 @@ import { themedStyles, useTheme } from '../context/ThemeContext';
 import { useWords } from '../context/WordsContext';
 import { dueLabel } from '../lib/dates';
 import { titleLines } from '../lib/srs';
-import { lookUpWord } from '../lib/dictionary';
+import { lookUpWord, webSearchUrl, WordNotFoundError } from '../lib/dictionary';
 import type { WordEntry } from '../lib/types';
 import { wordId } from '../lib/wordId';
 import type { WordStackParamList } from '../navigation';
 import { fonts, fontSize, radius, spacing } from '../theme';
 
 type Props = NativeStackScreenProps<WordStackParamList, 'WordDetail'>;
+
+const searchWeb = (word: string) =>
+  Linking.openURL(webSearchUrl(word)).catch(() =>
+    Alert.alert('Couldn’t open your browser', 'Please try again.'),
+  );
 
 export function WordDetailScreen({ route, navigation }: Props) {
   const { colors } = useTheme();
@@ -24,7 +29,7 @@ export function WordDetailScreen({ route, navigation }: Props) {
   const saved = getWord(word);
 
   const [fetched, setFetched] = useState<WordEntry | null>(null);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<Error | null>(null);
   const [loading, setLoading] = useState(!saved);
 
   useEffect(() => {
@@ -36,7 +41,7 @@ export function WordDetailScreen({ route, navigation }: Props) {
     setError(null);
     lookUpWord(word)
       .then((entry) => !cancelled && setFetched(entry))
-      .catch((e: Error) => !cancelled && setError(e.message))
+      .catch((e: Error) => !cancelled && setError(e))
       .finally(() => !cancelled && setLoading(false));
     return () => {
       cancelled = true;
@@ -57,8 +62,20 @@ export function WordDetailScreen({ route, navigation }: Props) {
   if (!entry) {
     return (
       <View style={styles.center}>
-        <Text style={styles.errorTitle}>Nothing found</Text>
-        <Text style={styles.errorText}>{error}</Text>
+        {error instanceof WordNotFoundError ? (
+          <>
+            <Text style={styles.errorTitle}>Sorry about that!</Text>
+            <Text style={styles.errorText}>
+              Our dictionary doesn’t have “{word}”. You can look it up on Google instead.
+            </Text>
+            <Button label="Search on Google" onPress={() => searchWeb(word)} />
+          </>
+        ) : (
+          <>
+            <Text style={styles.errorTitle}>Something went wrong</Text>
+            <Text style={styles.errorText}>{error?.message}</Text>
+          </>
+        )}
         <Button label="Back to search" variant="secondary" onPress={() => navigation.goBack()} />
       </View>
     );

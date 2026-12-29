@@ -15,6 +15,8 @@ Built with Expo (SDK 58), React Native and TypeScript.
   of speech, example sentences and similar words. Tap 🔊 US or 🔊 UK to
   hear it in each accent; flashcards have both buttons too. Suggestions drop down
   as you type, with words you've already saved first.
+- **Not in the dictionary?** The app says sorry and offers a Google search for the
+  word in your browser.
 - **Word of the day:** a new word on the Search screen each day, from the learner
   levels you choose (A1 to C2). Tap 🔀 Shuffle for another one, or tap the word to
   open it. It's only added to your words if you save it.

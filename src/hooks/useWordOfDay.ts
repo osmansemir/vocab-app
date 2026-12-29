@@ -17,7 +17,7 @@ export function useWordOfDay() {
   const [today, setToday] = useState(() => dayKey(new Date()));
   // Goes up each time the screen or app is opened, to retry a failed lookup.
   const [visit, setVisit] = useState(0);
-  const [lookupFailed, setLookupFailed] = useState(false);
+  const [lookupError, setLookupError] = useState<'notFound' | 'unavailable' | null>(null);
 
   useEffect(() => {
     loadWordOfDay()
@@ -38,7 +38,7 @@ export function useWordOfDay() {
 
   const change = useCallback((pick: WordOfDay) => {
     setStored({ pick });
-    setLookupFailed(false);
+    setLookupError(null);
     return saveWordOfDay(pick).catch(() => {});
   }, []);
 
@@ -67,15 +67,13 @@ export function useWordOfDay() {
   useEffect(() => {
     if (!current || !needsLookup || !isFocused) return;
     let cancelled = false;
-    setLookupFailed(false);
+    setLookupError(null);
     lookUpWord(current.word)
       .then((found) => {
         if (!cancelled) change({ ...current, entry: found });
       })
       .catch((error: unknown) => {
-        if (cancelled) return;
-        if (error instanceof WordNotFoundError) shuffle();
-        else setLookupFailed(true);
+        if (!cancelled) setLookupError(error instanceof WordNotFoundError ? 'notFound' : 'unavailable');
       });
     return () => {
       cancelled = true;
@@ -85,5 +83,5 @@ export function useWordOfDay() {
   }, [current?.word, needsLookup, isFocused, visit]);
 
   if (!current) return null;
-  return { word: current.word, level: current.level, entry, saved: saved !== undefined, lookupFailed, shuffle };
+  return { word: current.word, level: current.level, entry, saved: saved !== undefined, lookupError, shuffle };
 }

@@ -4,6 +4,7 @@ import {
   lookUpWord,
   normalizeQuery,
   parseEntries,
+  webSearchUrl,
   WordNotFoundError,
 } from './dictionary';
 
@@ -87,5 +88,11 @@ describe('lookUpWord', () => {
     await expect(lookUpWord('hello', fetchFn as unknown as typeof fetch)).rejects.toBeInstanceOf(
       DictionaryUnavailableError,
     );
+  });
+});
+
+describe('webSearchUrl', () => {
+  it('searches for the meaning, with the word encoded', () => {
+    expect(webSearchUrl('rock & roll')).toBe('https://www.google.com/search?q=rock%20%26%20roll%20meaning');
   });
 });

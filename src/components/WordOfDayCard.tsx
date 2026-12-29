@@ -5,20 +5,24 @@ import type { WordEntry } from '../lib/types';
 import type { WordLevel } from '../lib/wordLevels';
 import { fonts, fontSize, radius, spacing } from '../theme';
 
+const ERROR_TEXT = {
+  notFound: 'Sorry, our dictionary doesn’t have this one. Tap to look it up on Google.',
+  unavailable: 'Couldn’t load the definition.',
+};
+
 type Props = {
   word: string;
   level: WordLevel;
   entry?: WordEntry;
   saved: boolean;
-  lookupFailed: boolean;
+  lookupError: keyof typeof ERROR_TEXT | null;
   onOpen: () => void;
   onShuffle: () => void;
 };
 
-export function WordOfDayCard({ word, level, entry, saved, lookupFailed, onOpen, onShuffle }: Props) {
+export function WordOfDayCard({ word, level, entry, saved, lookupError, onOpen, onShuffle }: Props) {
   const styles = useStyles();
-  const definition =
-    entry?.senses[0]?.definition ?? (lookupFailed ? 'Couldn’t load the definition.' : 'Looking it up…');
+  const definition = entry?.senses[0]?.definition ?? (lookupError ? ERROR_TEXT[lookupError] : 'Looking it up…');
   return (
     <View style={styles.card}>
       <View style={styles.header}>

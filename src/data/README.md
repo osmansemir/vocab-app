@@ -19,4 +19,4 @@ word of the day are left out.
 Rebuild both files with `node scripts/make-word-lists.mjs <cache.json> --no-check`.
 Without `--no-check`, it also drops words the Free Dictionary API doesn't have,
 which takes well over an hour. The current files haven't been checked; the app
-picks another word if one has no definition.
+offers a Google search for a word with no definition.
