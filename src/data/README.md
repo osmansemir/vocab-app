@@ -14,6 +14,9 @@ files are **not** under the repository's MIT License.
 
 Changes from the originals: only lower-case nouns, verbs, adjectives and adverbs
 are kept, in their US spelling and at their lowest level. Words that don't suit a
-word of the day, or that the Free Dictionary API doesn't have, are left out.
+word of the day are left out.
 
-Rebuild both files with `node scripts/make-word-lists.mjs <cache.json>`.
+Rebuild both files with `node scripts/make-word-lists.mjs <cache.json> --no-check`.
+Without `--no-check`, it also drops words the Free Dictionary API doesn't have,
+which takes well over an hour. The current files haven't been checked; the app
+picks another word if one has no definition.
