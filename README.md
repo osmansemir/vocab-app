@@ -92,6 +92,7 @@ App.tsx                      tabs and stacks (React Navigation)
 src/context/WordsContext.tsx saved words, grading, reminder settings
 src/lib/dictionary.ts        Free Dictionary API client and parser
 src/lib/srs.ts               SM-2 scheduler
+src/lib/speech.ts            says words in a US or UK voice
 src/lib/storage.ts           AsyncStorage persistence
 src/lib/settings.ts          settings, defaults and validation
 src/lib/reminderPlan.ts      which reminders fire, and their text
