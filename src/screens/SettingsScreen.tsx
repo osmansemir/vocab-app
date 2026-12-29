@@ -1,8 +1,10 @@
 import { DateTimePickerAndroid } from '@react-native-community/datetimepicker';
-import React from 'react';
+import React, { useState } from 'react';
 import { Alert, Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { Button } from '../components/Button';
 import { useWords } from '../context/WordsContext';
+import { importPrompt, mergeWords, parseBackup } from '../lib/backup';
+import { pickBackupText, shareBackup } from '../lib/backupFile';
 import { formatTime } from '../lib/notifications';
 import {
   MAX_CARDS_OPTIONS,
@@ -41,7 +43,8 @@ const notificationsOff = () =>
   Alert.alert('Notifications are off', 'Allow notifications for this app in your phone settings.');
 
 export function SettingsScreen() {
-  const { settings, updateSettings, resetSchedule } = useWords();
+  const { ready, words, settings, updateSettings, resetSchedule, importWords } = useWords();
+  const [backupBusy, setBackupBusy] = useState(false);
   const times = settings.reminderTimes;
 
   const saveTimes = async (next: ReminderTime[]) => {
@@ -75,6 +78,43 @@ export function SettingsScreen() {
       { text: 'Cancel', style: 'cancel' },
       { text: 'Reset', style: 'destructive', onPress: resetSchedule },
     ]);
+
+  const exportBackup = async () => {
+    setBackupBusy(true);
+    try {
+      await shareBackup(words, new Date());
+    } catch {
+      Alert.alert('Export failed', 'Your words couldn’t be exported. Please try again.');
+    } finally {
+      setBackupBusy(false);
+    }
+  };
+
+  const importBackup = async () => {
+    setBackupBusy(true);
+    try {
+      const text = await pickBackupText();
+      if (text === null) return;
+      const backup = parseBackup(text);
+      if (!backup.ok) {
+        Alert.alert('Can’t import this file', backup.error);
+        return;
+      }
+      const { added, updated } = mergeWords(words, backup.words);
+      if (added + updated === 0) {
+        Alert.alert('Nothing to import', 'Your words are already up to date with this backup.');
+        return;
+      }
+      Alert.alert('Import words?', importPrompt(added, updated, backup.skipped), [
+        { text: 'Cancel', style: 'cancel' },
+        { text: 'Import', onPress: () => importWords(backup.words) },
+      ]);
+    } catch {
+      Alert.alert('Import failed', 'The file couldn’t be read. Your words haven’t changed.');
+    } finally {
+      setBackupBusy(false);
+    }
+  };
 
   return (
     <ScrollView style={styles.container} contentContainerStyle={styles.content}>
@@ -118,6 +158,24 @@ export function SettingsScreen() {
         <Text style={[styles.label, { marginTop: spacing.md }]}>Pace</Text>
         <Segmented options={PACE_OPTIONS} value={settings.pace} onChange={(pace) => updateSettings({ pace })} />
         <Text style={styles.hint}>{PACE_HINT[settings.pace]} Applies from each word’s next review.</Text>
+      </Section>
+
+      <Section title="Backup">
+        <Text style={styles.hint}>
+          Your words are only on this phone. Export them to a file to keep a copy or move them to another phone.
+        </Text>
+        <Button
+          label="Export words"
+          variant="secondary"
+          onPress={exportBackup}
+          disabled={!ready || backupBusy || words.length === 0}
+        />
+        <Button
+          label="Import words…"
+          variant="secondary"
+          onPress={importBackup}
+          disabled={!ready || backupBusy}
+        />
       </Section>
 
       <Section title="Other">
