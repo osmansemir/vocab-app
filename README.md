@@ -28,7 +28,7 @@ Built with Expo (SDK 58), React Native and TypeScript.
   opens Review and starts a session. Reminders are planned 30 days ahead and
   replanned whenever your words or settings change, so open the app at least
   once a month to keep them coming.
-- **Settings:** reminder times, a limit on cards per session (Off, 10, 20 or
+- **Settings:** light or dark theme (or follow the phone), reminder times, a limit on cards per session (Off, 10, 20 or
   50), review pace (Relaxed, Normal or Intensive), US or UK pronunciation, and
   a reset that starts every word over.
 
@@ -93,7 +93,7 @@ npm run typecheck  # TypeScript
 ```
 
 Colours, type sizes and fonts live in `src/theme.ts`; a test checks every text
-colour against its background for WCAG AA contrast. The app icons and splash
+colour against its background for WCAG AA contrast, in both themes. The app icons and splash
 image are made from the two originals in `assets/brand/` (the full logo and the
 chest on its own) by `scripts/make-brand-assets.sh`, which needs ImageMagick 7.
 Re-run it after replacing either original.
@@ -101,6 +101,7 @@ Re-run it after replacing either original.
 ```
 App.tsx                      tabs and stacks (React Navigation)
 src/context/WordsContext.tsx saved words, grading, reminder settings
+src/context/ThemeContext.tsx light and dark theme, themed styles
 src/lib/dictionary.ts        Free Dictionary API client and parser
 src/lib/srs.ts               SM-2 scheduler
 src/lib/speech.ts            says words in a US or UK voice
