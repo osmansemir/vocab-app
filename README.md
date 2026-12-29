@@ -13,7 +13,8 @@ Built with Expo (SDK 58), React Native and TypeScript.
 
 - **Search:** type a word to see its pronunciation, definitions grouped by part
   of speech, example sentences and similar words. Tap 🔊 US or 🔊 UK to
-  hear it in each accent; flashcards have both buttons too.
+  hear it in each accent; flashcards have both buttons too. Suggestions drop down
+  as you type, with words you've already saved first.
 - **Save:** "Save word" keeps the full entry on the phone (AsyncStorage), so saved
   words open without internet. Searching new words needs internet.
 - **My words:** every saved word, newest first, with a filter box and when each
@@ -108,6 +109,7 @@ src/lib/dictionary.ts        Free Dictionary API client and parser
 src/lib/srs.ts               SM-2 scheduler
 src/lib/speech.ts            says words in a US or UK voice
 src/lib/storage.ts           AsyncStorage persistence
+src/lib/suggestions.ts       search suggestions from saved words and Datamuse
 src/lib/backup.ts            backup format, validation and merging
 src/lib/backupFile.ts        shares and picks backup files
 src/lib/settings.ts          settings, defaults and validation
@@ -118,6 +120,10 @@ src/screens/                 Search, WordDetail, Words, Review, Settings
 
 Definitions come from Wiktionary (CC BY-SA 3.0) through the free
 [Free Dictionary API](https://dictionaryapi.dev). It needs no key.
+
+Search suggestions come from the [Datamuse API](https://www.datamuse.com/api/),
+which also needs no key. What you type in the search box is sent there as you
+type, from the second letter on.
 
 ## Contributing
 
