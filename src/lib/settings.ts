@@ -2,6 +2,9 @@ export type ReminderTime = { hour: number; minute: number };
 export type Pace = 'relaxed' | 'normal' | 'intensive';
 export type Pronunciation = 'en-US' | 'en-GB';
 
+/** 'system' follows the phone's own light or dark mode. */
+export type ThemeSetting = 'system' | 'light' | 'dark';
+
 export type Settings = {
   /** Up to 3 times a day, sorted. Empty means reminders are off. */
   reminderTimes: ReminderTime[];
@@ -9,12 +12,14 @@ export type Settings = {
   maxCardsPerSession: number | null;
   pace: Pace;
   pronunciation: Pronunciation;
+  theme: ThemeSetting;
 };
 
 export const MAX_REMINDERS = 3;
 export const MAX_CARDS_OPTIONS = [null, 10, 20, 50] as const;
 export const PACES: Pace[] = ['relaxed', 'normal', 'intensive'];
 export const PRONUNCIATIONS: Pronunciation[] = ['en-US', 'en-GB'];
+export const THEMES: ThemeSetting[] = ['system', 'light', 'dark'];
 
 const DEFAULT_TIME: ReminderTime = { hour: 20, minute: 0 };
 
@@ -23,6 +28,7 @@ export const DEFAULT_SETTINGS: Settings = {
   maxCardsPerSession: null,
   pace: 'normal',
   pronunciation: 'en-US',
+  theme: 'system',
 };
 
 const isRecord = (value: unknown): value is Record<string, unknown> =>
@@ -59,6 +65,7 @@ export function parseSettings(raw: unknown): Settings {
     maxCardsPerSession: pick(raw.maxCardsPerSession, MAX_CARDS_OPTIONS, DEFAULT_SETTINGS.maxCardsPerSession),
     pace: pick(raw.pace, PACES, DEFAULT_SETTINGS.pace),
     pronunciation: pick(raw.pronunciation, PRONUNCIATIONS, DEFAULT_SETTINGS.pronunciation),
+    theme: pick(raw.theme, THEMES, DEFAULT_SETTINGS.theme),
   };
 }
 

@@ -15,6 +15,11 @@ describe('parseSettings', () => {
     expect(s.maxCardsPerSession).toBeNull();
   });
 
+  it('keeps a chosen theme, and follows the phone for settings saved before themes', () => {
+    expect(parseSettings({ theme: 'dark' }).theme).toBe('dark');
+    expect(parseSettings({ pace: 'relaxed' }).theme).toBe('system');
+  });
+
   it('drops invalid and duplicate reminder times, sorts them and keeps at most 3', () => {
     const s = parseSettings({
       reminderTimes: [t(20), t(8), t(8), t(25), t(9, 15), t(7)],
