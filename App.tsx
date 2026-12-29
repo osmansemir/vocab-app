@@ -10,6 +10,7 @@ import { StatusBar } from 'expo-status-bar';
 import React, { useEffect, useMemo, useState } from 'react';
 import { Text } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
+import { LogoTitle } from './src/components/LogoTitle';
 import { ThemeProvider, useTheme } from './src/context/ThemeContext';
 import { useWords, WordsProvider } from './src/context/WordsContext';
 import { dueWords } from './src/lib/srs';
@@ -35,7 +36,11 @@ const headerTitleStyle = { fontFamily: fonts.display };
 function SearchTab() {
   return (
     <SearchStack.Navigator screenOptions={{ headerTitleStyle }}>
-      <SearchStack.Screen name="SearchHome" component={SearchScreen} options={{ title: 'Search' }} />
+      <SearchStack.Screen
+        name="SearchHome"
+        component={SearchScreen}
+        options={{ title: 'Search', headerTitle: () => <LogoTitle />, headerTitleAlign: 'center' }}
+      />
       {/* One screen per word, so a notification never reuses a page open on another word. */}
       <SearchStack.Screen name="WordDetail" component={WordDetailScreen} getId={({ params }) => params.word} />
     </SearchStack.Navigator>
