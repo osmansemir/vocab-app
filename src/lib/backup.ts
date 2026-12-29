@@ -67,7 +67,7 @@ function parseSrs(raw: unknown): SrsState | null {
 
 function parseWord(raw: unknown): SavedWord | null {
   if (!isRecord(raw)) return null;
-  const { word, phonetic, senses, savedAt } = raw;
+  const { word, phonetic, senses, source, savedAt } = raw;
   if (typeof word !== 'string' || !wordId(word) || !Array.isArray(senses) || !isTimestamp(savedAt)) return null;
   const srs = parseSrs(raw.srs);
   if (!srs) return null;
@@ -76,6 +76,7 @@ function parseWord(raw: unknown): SavedWord | null {
     word,
     ...(typeof phonetic === 'string' && { phonetic }),
     senses: senses.map(parseSense).filter((s): s is Sense => s !== null),
+    ...(source === 'wiktionary' && { source }),
     savedAt,
     srs,
   };

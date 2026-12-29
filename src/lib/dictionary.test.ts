@@ -74,7 +74,18 @@ describe('lookUpWord', () => {
     expect(normalizeQuery('  Ice   Cream ')).toBe('ice cream');
   });
 
-  it('reports a 404 as word not found', async () => {
+  it('tries Wiktionary when the dictionary lacks the word', async () => {
+    const answer = {
+      en: [{ partOfSpeech: 'Noun', language: 'English', definitions: [{ definition: '<b>Charm</b>.' }] }],
+    };
+    const fetchFn = jest.fn(async (url: string) =>
+      url.startsWith(DICTIONARY_URL) ? response(404, {}) : response(200, answer),
+    );
+    const entry = await lookUpWord('Rizz', fetchFn as unknown as typeof fetch);
+    expect(entry).toMatchObject({ word: 'rizz', source: 'wiktionary', senses: [{ definition: 'Charm.' }] });
+  });
+
+  it('reports a word neither has as not found', async () => {
     const fetchFn = jest.fn(async () => response(404, { title: 'No Definitions Found' }));
     await expect(lookUpWord('qwrtyp', fetchFn as unknown as typeof fetch)).rejects.toBeInstanceOf(
       WordNotFoundError,

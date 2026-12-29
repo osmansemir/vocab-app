@@ -66,7 +66,7 @@ export function WordDetailScreen({ route, navigation }: Props) {
           <>
             <Text style={styles.errorTitle}>Sorry about that!</Text>
             <Text style={styles.errorText}>
-              Our dictionary doesn’t have “{word}”. You can look it up on Google instead.
+              Our dictionaries don’t have “{word}”. You can look it up on Google instead.
             </Text>
             <Button label="Search on Google" onPress={() => searchWeb(word)} />
           </>
@@ -114,7 +114,11 @@ export function WordDetailScreen({ route, navigation }: Props) {
       )}
 
       <SenseList senses={entry.senses} />
-      <Text style={styles.credit}>Definitions from Wiktionary via the Free Dictionary API.</Text>
+      <Text style={styles.credit}>
+        {entry.source === 'wiktionary'
+          ? 'Definitions from Wiktionary (CC BY-SA 4.0).'
+          : 'Definitions from Wiktionary via the Free Dictionary API.'}
+      </Text>
     </ScrollView>
   );
 }

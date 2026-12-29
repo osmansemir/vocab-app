@@ -15,8 +15,9 @@ Built with Expo (SDK 58), React Native and TypeScript.
   of speech, example sentences and similar words. Tap 🔊 US or 🔊 UK to
   hear it in each accent; flashcards have both buttons too. Suggestions drop down
   as you type, with words you've already saved first.
-- **Not in the dictionary?** The app says sorry and offers a Google search for the
-  word in your browser.
+- **Slang and rarer words:** if the main dictionary doesn't have a word, the app
+  tries Wiktionary. If neither has it, the app says sorry and offers a Google
+  search in your browser.
 - **Word of the day:** a new word on the Search screen each day, from the learner
   levels you choose (A1 to C2). Tap 🔀 Shuffle for another one, or tap the word to
   open it. It's only added to your words if you save it.
@@ -113,6 +114,7 @@ App.tsx                      tabs and stacks (React Navigation)
 src/context/WordsContext.tsx saved words, grading, reminder settings
 src/context/ThemeContext.tsx light and dark theme, themed styles
 src/lib/dictionary.ts        Free Dictionary API client and parser
+src/lib/wiktionary.ts        looks up words the Free Dictionary API lacks
 src/lib/srs.ts               SM-2 scheduler
 src/lib/speech.ts            says words in a US or UK voice
 src/lib/storage.ts           AsyncStorage persistence
@@ -130,7 +132,9 @@ src/screens/                 Search, WordDetail, Words, Review, Settings
 ```
 
 Definitions come from Wiktionary (CC BY-SA 3.0) through the free
-[Free Dictionary API](https://dictionaryapi.dev). It needs no key.
+[Free Dictionary API](https://dictionaryapi.dev). It needs no key. Words it
+doesn't have are looked up on [Wiktionary](https://en.wiktionary.org) itself
+(CC BY-SA 4.0), also without a key.
 
 Search suggestions come from the [Datamuse API](https://www.datamuse.com/api/),
 which also needs no key. What you type in the search box is sent there as you
@@ -159,4 +163,5 @@ Third-party content:
   Profile C1/C2 (CC BY-SA 4.0). See [src/data/README.md](src/data/README.md).
 - Word definitions are fetched at runtime from the
   [Free Dictionary API](https://dictionaryapi.dev) and come from Wiktionary,
-  under CC BY-SA 3.0. None are stored in this repository.
+  under CC BY-SA 3.0, or from Wiktionary directly, under CC BY-SA 4.0. None are
+  stored in this repository.

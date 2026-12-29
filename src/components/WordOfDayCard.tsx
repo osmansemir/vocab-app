@@ -6,7 +6,7 @@ import type { WordLevel } from '../lib/wordLevels';
 import { fonts, fontSize, radius, spacing } from '../theme';
 
 const ERROR_TEXT = {
-  notFound: 'Sorry, our dictionary doesn’t have this one. Tap to look it up on Google.',
+  notFound: 'Sorry, our dictionaries don’t have this one. Tap to look it up on Google.',
   unavailable: 'Couldn’t load the definition.',
 };
 

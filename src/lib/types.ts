@@ -9,6 +9,8 @@ export type WordEntry = {
   word: string;
   phonetic?: string;
   senses: Sense[];
+  /** Set when the entry came straight from Wiktionary, not the Free Dictionary API. */
+  source?: 'wiktionary';
 };
 
 export type SrsState = {

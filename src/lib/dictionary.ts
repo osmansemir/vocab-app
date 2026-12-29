@@ -1,4 +1,5 @@
 import type { Sense, WordEntry } from './types';
+import { lookUpOnWiktionary } from './wiktionary';
 
 /**
  * Free Dictionary API (https://dictionaryapi.dev): free, no key needed.
@@ -20,7 +21,7 @@ export class DictionaryUnavailableError extends Error {
   }
 }
 
-/** A Google search for a word's meaning, for words the dictionary doesn't have. */
+/** A Google search for a word's meaning, for words neither dictionary has. */
 export function webSearchUrl(word: string): string {
   return `https://www.google.com/search?q=${encodeURIComponent(`${word} meaning`)}`;
 }
@@ -76,6 +77,7 @@ export function parseEntries(data: unknown, query: string): WordEntry {
   return { word: entries[0].word ?? query, phonetic: phonetic || undefined, senses };
 }
 
+/** Look a word up, trying Wiktionary (which has more slang) if the first dictionary lacks it. */
 export async function lookUpWord(
   input: string,
   fetchFn: typeof fetch = fetch,
@@ -89,7 +91,11 @@ export async function lookUpWord(
   } catch {
     throw new DictionaryUnavailableError();
   }
-  if (response.status === 404) throw new WordNotFoundError(query);
+  if (response.status === 404) {
+    const entry = await lookUpOnWiktionary(query, fetchFn);
+    if (!entry) throw new WordNotFoundError(query);
+    return entry;
+  }
   if (!response.ok) {
     throw new DictionaryUnavailableError(
       `The dictionary didn't answer (error ${response.status}). Try again in a minute.`,
