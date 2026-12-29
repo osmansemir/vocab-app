@@ -32,6 +32,17 @@ Built with Expo (SDK 58), React Native and TypeScript.
   50), review pace (Relaxed, Normal or Intensive), US or UK pronunciation, and
   a reset that starts every word over.
 
+## Back up your words
+
+Words are stored only on your phone. In **Settings → Backup**:
+
+- **Export words** makes a `vocahoarder-YYYY-MM-DD.json` file with every word and
+  its review progress, and opens the share sheet so you can save or send it.
+- **Import words…** adds the words from a backup. It never removes any. If a word
+  is already on the phone, the most recently reviewed copy is kept.
+
+Settings aren't part of the backup.
+
 ## Scheduling
 
 `src/lib/srs.ts` uses SM-2, the algorithm behind Anki and SuperMemo 2:
@@ -77,7 +88,7 @@ phone. The `preview` profile in `eas.json` builds an APK; `production` builds an
 ## Develop
 
 ```bash
-npm test           # scheduler, settings, reminders and theme tests (Jest)
+npm test           # scheduler, backup, settings, reminders and theme tests (Jest)
 npm run typecheck  # TypeScript
 ```
 
@@ -94,6 +105,8 @@ src/lib/dictionary.ts        Free Dictionary API client and parser
 src/lib/srs.ts               SM-2 scheduler
 src/lib/speech.ts            says words in a US or UK voice
 src/lib/storage.ts           AsyncStorage persistence
+src/lib/backup.ts            backup format, validation and merging
+src/lib/backupFile.ts        shares and picks backup files
 src/lib/settings.ts          settings, defaults and validation
 src/lib/reminderPlan.ts      which reminders fire, and their text
 src/lib/notifications.ts     schedules the reminders (expo-notifications)
