@@ -1,4 +1,4 @@
-import { colors, contrastRatio } from './theme';
+import { contrastRatio, palettes, resolveScheme, type Colors } from './theme';
 
 describe('contrastRatio', () => {
   it('follows the WCAG formula', () => {
@@ -7,9 +7,20 @@ describe('contrastRatio', () => {
   });
 });
 
-describe('palette', () => {
+describe('resolveScheme', () => {
+  it('follows the phone unless a theme is chosen', () => {
+    expect(resolveScheme('system', 'dark')).toBe('dark');
+    expect(resolveScheme('system', 'light')).toBe('light');
+    expect(resolveScheme('system', null)).toBe('light');
+    expect(resolveScheme('light', 'dark')).toBe('light');
+    expect(resolveScheme('dark', 'light')).toBe('dark');
+  });
+});
+
+describe.each(['light', 'dark'] as const)('%s palette', (scheme) => {
+  const colors = palettes[scheme];
   // Every text colour on every background it is used on must meet WCAG AA for body text.
-  const pairs: [keyof typeof colors, keyof typeof colors][] = [
+  const pairs: [keyof Colors, keyof Colors][] = [
     ['text', 'background'],
     ['text', 'card'],
     ['muted', 'background'],
@@ -19,6 +30,9 @@ describe('palette', () => {
     ['onPrimary', 'primary'],
     ['onGold', 'gold'],
     ['goldDeep', 'card'],
+    ['goldDeep', 'background'],
+    ['primary', 'primarySoft'],
+    ['danger', 'primarySoft'],
     ['again', 'card'],
     ['hard', 'card'],
     ['good', 'card'],

@@ -1,28 +1,45 @@
+import { WORD_LEVELS, type WordLevel } from './wordLevels';
+
 export type ReminderTime = { hour: number; minute: number };
 export type Pace = 'relaxed' | 'normal' | 'intensive';
 export type Pronunciation = 'en-US' | 'en-GB';
 
+/** 'system' follows the phone's own light or dark mode. */
+export type ThemeSetting = 'system' | 'light' | 'dark';
+
 export type Settings = {
-  /** Up to 3 times a day, sorted. Empty means reminders are off. */
+  /** Review reminders: up to 3 times a day, sorted. Empty means they're off. */
   reminderTimes: ReminderTime[];
   /** Most cards in one review session; null means no limit. */
   maxCardsPerSession: number | null;
   pace: Pace;
   pronunciation: Pronunciation;
+  theme: ThemeSetting;
+  /** Levels the word of the day comes from. Never empty. */
+  wordLevels: WordLevel[];
+  /** When to send the word of the day; null means never. */
+  wordOfDayTime: ReminderTime | null;
 };
 
 export const MAX_REMINDERS = 3;
 export const MAX_CARDS_OPTIONS = [null, 10, 20, 50] as const;
 export const PACES: Pace[] = ['relaxed', 'normal', 'intensive'];
 export const PRONUNCIATIONS: Pronunciation[] = ['en-US', 'en-GB'];
+export const THEMES: ThemeSetting[] = ['system', 'light', 'dark'];
 
 const DEFAULT_TIME: ReminderTime = { hour: 20, minute: 0 };
+
+/** Suggested when the word of the day reminder is turned on. */
+export const DEFAULT_WORD_OF_DAY_TIME: ReminderTime = { hour: 9, minute: 0 };
 
 export const DEFAULT_SETTINGS: Settings = {
   reminderTimes: [DEFAULT_TIME],
   maxCardsPerSession: null,
   pace: 'normal',
   pronunciation: 'en-US',
+  theme: 'system',
+  wordLevels: WORD_LEVELS,
+  wordOfDayTime: null,
 };
 
 const isRecord = (value: unknown): value is Record<string, unknown> =>
@@ -48,6 +65,11 @@ function pick<T>(value: unknown, allowed: readonly T[], fallback: T): T {
   return allowed.includes(value as T) ? (value as T) : fallback;
 }
 
+function parseLevels(value: unknown): WordLevel[] {
+  const levels = Array.isArray(value) ? WORD_LEVELS.filter((level) => value.includes(level)) : [];
+  return levels.length > 0 ? levels : DEFAULT_SETTINGS.wordLevels;
+}
+
 /** Read stored settings, replacing anything invalid with its default. */
 export function parseSettings(raw: unknown): Settings {
   if (!isRecord(raw)) return DEFAULT_SETTINGS;
@@ -59,6 +81,9 @@ export function parseSettings(raw: unknown): Settings {
     maxCardsPerSession: pick(raw.maxCardsPerSession, MAX_CARDS_OPTIONS, DEFAULT_SETTINGS.maxCardsPerSession),
     pace: pick(raw.pace, PACES, DEFAULT_SETTINGS.pace),
     pronunciation: pick(raw.pronunciation, PRONUNCIATIONS, DEFAULT_SETTINGS.pronunciation),
+    theme: pick(raw.theme, THEMES, DEFAULT_SETTINGS.theme),
+    wordLevels: parseLevels(raw.wordLevels),
+    wordOfDayTime: parseTime(raw.wordOfDayTime),
   };
 }
 

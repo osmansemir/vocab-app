@@ -15,6 +15,23 @@ describe('parseSettings', () => {
     expect(s.maxCardsPerSession).toBeNull();
   });
 
+  it('keeps a chosen theme, and follows the phone for settings saved before themes', () => {
+    expect(parseSettings({ theme: 'dark' }).theme).toBe('dark');
+    expect(parseSettings({ pace: 'relaxed' }).theme).toBe('system');
+  });
+
+  it('keeps the chosen word levels, and uses all of them when none are valid', () => {
+    expect(parseSettings({ wordLevels: ['C1', 'B2', 'Z9'] }).wordLevels).toEqual(['B2', 'C1']);
+    expect(parseSettings({ wordLevels: [] }).wordLevels).toEqual(DEFAULT_SETTINGS.wordLevels);
+    expect(parseSettings({ pace: 'relaxed' }).wordLevels).toHaveLength(6);
+  });
+
+  it('keeps a valid word of the day time, and is off otherwise', () => {
+    expect(parseSettings({ wordOfDayTime: t(9, 30) }).wordOfDayTime).toEqual(t(9, 30));
+    expect(parseSettings({ wordOfDayTime: t(24) }).wordOfDayTime).toBeNull();
+    expect(parseSettings({ pace: 'relaxed' }).wordOfDayTime).toBeNull();
+  });
+
   it('drops invalid and duplicate reminder times, sorts them and keeps at most 3', () => {
     const s = parseSettings({
       reminderTimes: [t(20), t(8), t(8), t(25), t(9, 15), t(7)],

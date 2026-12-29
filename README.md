@@ -12,7 +12,15 @@ Built with Expo (SDK 58), React Native and TypeScript.
 ## What it does
 
 - **Search:** type a word to see its pronunciation, definitions grouped by part
-  of speech, example sentences and similar words. Tap 🔊 to hear it.
+  of speech, example sentences and similar words. Tap 🔊 US or 🔊 UK to
+  hear it in each accent; flashcards have both buttons too. Suggestions drop down
+  as you type, with words you've already saved first.
+- **Slang and rarer words:** if the main dictionary doesn't have a word, the app
+  tries Wiktionary. If neither has it, the app says sorry and offers a Google
+  search in your browser.
+- **Word of the day:** a new word on the Search screen each day, from the learner
+  levels you choose (A1 to C2). Tap 🔀 Shuffle for another one, or tap the word to
+  open it. It's only added to your words if you save it.
 - **Save:** "Save word" keeps the full entry on the phone (AsyncStorage), so saved
   words open without internet. Searching new words needs internet.
 - **My words:** every saved word, newest first, with a filter box and when each
@@ -20,17 +28,20 @@ Built with Expo (SDK 58), React Native and TypeScript.
 - **Review:** flashcards for the words due today. Try to recall the meaning, tap
   "Show answer", then grade yourself: Again, Hard, Good or Easy. Each button shows
   when the word will come back. "Again" shows the card once more at the end of the
-  session and brings it back tomorrow.
-- **Reminders:** up to 3 a day (8:00 PM by default), only on days that have
-  words due. A later reminder is skipped once you've done your review. The
+  session and brings it back tomorrow. The answer starts with the first three
+  definitions; "Show all" reveals the rest.
+- **Reminders:** review reminders and a word of the day reminder, set separately.
+  Review reminders come up to 3 times a day (8:00 PM by default), only on days
+  that have words due. A later reminder is skipped once you've done your review. The
   notification says how many words are waiting and which one comes first
   (`📚 5 words to review · Starting with “ephemeral” · about 2 min`); tapping it
-  opens Review and starts a session. Reminders are planned 30 days ahead and
-  replanned whenever your words or settings change, so open the app at least
-  once a month to keep them coming.
-- **Settings:** reminder times, a limit on cards per session (Off, 10, 20 or
-  50), review pace (Relaxed, Normal or Intensive), US or UK pronunciation, and
-  a reset that starts every word over.
+  opens Review and starts a session. The word of the day reminder is off until
+  you add it; it names the day's word, and tapping it opens that word. Reminders
+  are planned 30 days ahead and replanned whenever your words or settings change,
+  so open the app at least once a month to keep them coming.
+- **Settings:** light or dark theme (or follow the phone), reminder times, a limit on cards per session (Off, 10, 20 or
+  50), review pace (Relaxed, Normal or Intensive), which accent is shown first,
+  the levels the word of the day comes from, and a reset that starts every word over.
 
 ## Back up your words
 
@@ -93,7 +104,7 @@ npm run typecheck  # TypeScript
 ```
 
 Colours, type sizes and fonts live in `src/theme.ts`; a test checks every text
-colour against its background for WCAG AA contrast. The app icons and splash
+colour against its background for WCAG AA contrast, in both themes. The app icons and splash
 image are made from the two originals in `assets/brand/` (the full logo and the
 chest on its own) by `scripts/make-brand-assets.sh`, which needs ImageMagick 7.
 Re-run it after replacing either original.
@@ -101,10 +112,17 @@ Re-run it after replacing either original.
 ```
 App.tsx                      tabs and stacks (React Navigation)
 src/context/WordsContext.tsx saved words, grading, reminder settings
+src/context/ThemeContext.tsx light and dark theme, themed styles
 src/lib/dictionary.ts        Free Dictionary API client and parser
+src/lib/wiktionary.ts        looks up words the Free Dictionary API lacks
 src/lib/srs.ts               SM-2 scheduler
 src/lib/speech.ts            says words in a US or UK voice
 src/lib/storage.ts           AsyncStorage persistence
+src/lib/suggestions.ts       search suggestions from saved words and Datamuse
+src/lib/wordOfDay.ts         today's word: how long it lasts, reading it back
+src/lib/wordLevels.ts        random words by level
+src/hooks/useWordOfDay.ts    picks, looks up and shuffles today's word
+src/data/                    word lists by level (see the README there)
 src/lib/backup.ts            backup format, validation and merging
 src/lib/backupFile.ts        shares and picks backup files
 src/lib/settings.ts          settings, defaults and validation
@@ -114,7 +132,13 @@ src/screens/                 Search, WordDetail, Words, Review, Settings
 ```
 
 Definitions come from Wiktionary (CC BY-SA 3.0) through the free
-[Free Dictionary API](https://dictionaryapi.dev). It needs no key.
+[Free Dictionary API](https://dictionaryapi.dev). It needs no key. Words it
+doesn't have are looked up on [Wiktionary](https://en.wiktionary.org) itself
+(CC BY-SA 4.0), also without a key.
+
+Search suggestions come from the [Datamuse API](https://www.datamuse.com/api/),
+which also needs no key. What you type in the search box is sent there as you
+type, from the second letter on.
 
 ## Contributing
 
@@ -134,6 +158,10 @@ Third-party content:
 
 - [Fredoka](https://github.com/hafontia/Fredoka-One) (Copyright 2016 The Fredoka Project Authors) font, installed from npm
   (`@expo-google-fonts/fredoka`), under the SIL Open Font License 1.1.
+- The word of the day comes from *The CEFR-J Wordlist Version 1.5* (compiled by
+  Yukio Tono, Tokyo University of Foreign Studies) and the Octanove Vocabulary
+  Profile C1/C2 (CC BY-SA 4.0). See [src/data/README.md](src/data/README.md).
 - Word definitions are fetched at runtime from the
   [Free Dictionary API](https://dictionaryapi.dev) and come from Wiktionary,
-  under CC BY-SA 3.0. None are stored in this repository.
+  under CC BY-SA 3.0, or from Wiktionary directly, under CC BY-SA 4.0. None are
+  stored in this repository.

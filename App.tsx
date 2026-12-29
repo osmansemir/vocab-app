@@ -1,15 +1,18 @@
 import { Fredoka_600SemiBold } from '@expo-google-fonts/fredoka/600SemiBold';
 import { Fredoka_700Bold } from '@expo-google-fonts/fredoka/700Bold';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
-import { createNavigationContainerRef, DefaultTheme, NavigationContainer } from '@react-navigation/native';
-import { createNativeStackNavigator } from '@react-navigation/native-stack';
+import { createNavigationContainerRef, DarkTheme, DefaultTheme, NavigationContainer } from '@react-navigation/native';
+import { createNativeStackNavigator, type NativeStackNavigationOptions } from '@react-navigation/native-stack';
 import { useFonts } from 'expo-font';
 import * as Notifications from 'expo-notifications';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { Text } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
+import { LogoTitle } from './src/components/LogoTitle';
+import { StackHeader } from './src/components/StackHeader';
+import { ThemeProvider, useTheme } from './src/context/ThemeContext';
 import { useWords, WordsProvider } from './src/context/WordsContext';
 import { dueWords } from './src/lib/srs';
 import type { TabParamList, WordStackParamList } from './src/navigation';
@@ -18,9 +21,9 @@ import { SearchScreen } from './src/screens/SearchScreen';
 import { SettingsScreen } from './src/screens/SettingsScreen';
 import { WordDetailScreen } from './src/screens/WordDetailScreen';
 import { WordsScreen } from './src/screens/WordsScreen';
-import { colors, fonts } from './src/theme';
+import { fonts } from './src/theme';
 
-// Keep the splash screen up until the fonts are ready.
+// Keep the splash screen up until the fonts and the chosen theme are ready.
 SplashScreen.preventAutoHideAsync().catch(() => {});
 
 const Tab = createBottomTabNavigator<TabParamList>();
@@ -29,32 +32,29 @@ const WordsStack = createNativeStackNavigator<WordStackParamList>();
 
 const navigationRef = createNavigationContainerRef<TabParamList>();
 
-const theme = {
-  ...DefaultTheme,
-  colors: {
-    ...DefaultTheme.colors,
-    primary: colors.primary,
-    background: colors.background,
-    card: colors.card,
-    text: colors.text,
-    border: colors.border,
-  },
+const headerTitleStyle = { fontFamily: fonts.display };
+const stackOptions: NativeStackNavigationOptions = {
+  headerTitleStyle,
+  header: (props) => <StackHeader {...props} />,
 };
-
-const headerTitleStyle = { fontFamily: fonts.display, color: colors.text };
 
 function SearchTab() {
   return (
-    <SearchStack.Navigator screenOptions={{ headerTitleStyle }}>
-      <SearchStack.Screen name="SearchHome" component={SearchScreen} options={{ title: 'Search' }} />
-      <SearchStack.Screen name="WordDetail" component={WordDetailScreen} />
+    <SearchStack.Navigator screenOptions={stackOptions}>
+      <SearchStack.Screen
+        name="SearchHome"
+        component={SearchScreen}
+        options={{ title: 'Search', headerTitle: () => <LogoTitle />, headerTitleAlign: 'center' }}
+      />
+      {/* One screen per word, so a notification never reuses a page open on another word. */}
+      <SearchStack.Screen name="WordDetail" component={WordDetailScreen} getId={({ params }) => params.word} />
     </SearchStack.Navigator>
   );
 }
 
 function WordsTab() {
   return (
-    <WordsStack.Navigator screenOptions={{ headerTitleStyle }}>
+    <WordsStack.Navigator screenOptions={stackOptions}>
       <WordsStack.Screen name="WordsHome" component={WordsScreen} options={{ title: 'My words' }} />
       <WordsStack.Screen name="WordDetail" component={WordDetailScreen} />
     </WordsStack.Navigator>
@@ -67,6 +67,7 @@ const icon = (glyph: string) => ({ color }: { color: string }) => (
 
 function Tabs() {
   const { words } = useWords();
+  const { colors } = useTheme();
   const dueCount = dueWords(words, new Date()).length;
   return (
     <Tab.Navigator
@@ -98,37 +99,67 @@ function Tabs() {
   );
 }
 
-/** Tapping a reminder notification opens the Review tab and starts a session. */
-function useOpenReviewFromNotifications(navigationReady: boolean) {
+/** Tapping a notification starts a review session, or opens the word of the day. */
+function useOpenFromNotifications(navigationReady: boolean) {
   const response = Notifications.useLastNotificationResponse();
   useEffect(() => {
     if (!navigationReady || !response) return;
-    if (response.notification.request.content.data?.screen !== 'Review') return;
-    navigationRef.navigate('Review', { startAt: Date.now() });
+    const data = response.notification.request.content.data;
+    if (data?.screen === 'Review') {
+      navigationRef.navigate('Review', { startAt: Date.now() });
+    } else if (data?.screen === 'WordDetail' && typeof data.word === 'string') {
+      // `initial: false` keeps the Search screen underneath, so Back works.
+      navigationRef.navigate('Search', { screen: 'WordDetail', params: { word: data.word }, initial: false });
+    } else {
+      return;
+    }
     // Forget it, so it isn't handled again on the next launch.
     Notifications.clearLastNotificationResponse();
   }, [navigationReady, response]);
 }
 
-export default function App() {
+function useNavigationTheme() {
+  const { scheme, colors } = useTheme();
+  return useMemo(() => {
+    const base = scheme === 'dark' ? DarkTheme : DefaultTheme;
+    const { primary, background, card, text, border } = colors;
+    return { ...base, colors: { ...base.colors, primary, background, card, text, border } };
+  }, [scheme, colors]);
+}
+
+function Root() {
   const [navigationReady, setNavigationReady] = useState(false);
-  useOpenReviewFromNotifications(navigationReady);
+  useOpenFromNotifications(navigationReady);
+  const { settingsLoaded } = useWords();
+  const { scheme } = useTheme();
+  const navigationTheme = useNavigationTheme();
   // If the fonts fail to load, carry on with the system font rather than a blank screen.
   const [fontsLoaded, fontError] = useFonts({ Fredoka_600SemiBold, Fredoka_700Bold });
-  const fontsSettled = fontsLoaded || fontError !== null;
+  // Waiting for the settings too avoids a flash of the wrong theme.
+  const canShow = (fontsLoaded || fontError !== null) && settingsLoaded;
   useEffect(() => {
-    if (fontsSettled) SplashScreen.hideAsync().catch(() => {});
-  }, [fontsSettled]);
-  if (!fontsSettled) return null;
+    if (canShow) SplashScreen.hideAsync().catch(() => {});
+  }, [canShow]);
+  if (!canShow) return null;
 
+  return (
+    <>
+      <NavigationContainer ref={navigationRef} theme={navigationTheme} onReady={() => setNavigationReady(true)}>
+        <Tabs />
+      </NavigationContainer>
+      <StatusBar style={scheme === 'dark' ? 'light' : 'dark'} />
+    </>
+  );
+}
+
+export default function App() {
   return (
     <SafeAreaProvider>
       <WordsProvider>
-        <NavigationContainer ref={navigationRef} theme={theme} onReady={() => setNavigationReady(true)}>
-          <Tabs />
-        </NavigationContainer>
+        <ThemeProvider>
+          <Root />
+        </ThemeProvider>
       </WordsProvider>
-      <StatusBar style="dark" />
     </SafeAreaProvider>
   );
 }

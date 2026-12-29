@@ -1,6 +1,7 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { DEFAULT_SETTINGS, migrateLegacyReminder, parseSettings, type Settings } from './settings';
 import type { SavedWord } from './types';
+import { parseWordOfDay, type WordOfDay } from './wordOfDay';
 
 const WORDS_KEY = 'vocab.words.v1';
 /** A copy of saved words that couldn't be read, kept so they can be rescued. */
@@ -8,6 +9,7 @@ const UNREADABLE_WORDS_KEY = 'vocab.words.unreadable';
 /** The old single-reminder setting, read once to migrate it. */
 const REMINDER_KEY = 'vocab.reminder.v1';
 const SETTINGS_KEY = 'vocab.settings.v1';
+const WORD_OF_DAY_KEY = 'vocab.wordOfDay.v1';
 
 export async function loadWords(): Promise<SavedWord[]> {
   const raw = await AsyncStorage.getItem(WORDS_KEY);
@@ -49,4 +51,13 @@ export async function loadSettings(): Promise<Settings> {
 
 export async function saveSettings(settings: Settings): Promise<void> {
   await AsyncStorage.setItem(SETTINGS_KEY, JSON.stringify(settings));
+}
+
+export async function loadWordOfDay(): Promise<WordOfDay | null> {
+  const raw = await AsyncStorage.getItem(WORD_OF_DAY_KEY);
+  return raw ? parseWordOfDay(parseJson(raw)) : null;
+}
+
+export async function saveWordOfDay(pick: WordOfDay): Promise<void> {
+  await AsyncStorage.setItem(WORD_OF_DAY_KEY, JSON.stringify(pick));
 }

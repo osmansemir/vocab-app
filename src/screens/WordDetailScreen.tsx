@@ -1,27 +1,35 @@
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import React, { useEffect, useState } from 'react';
-import { ActivityIndicator, Alert, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Alert, Linking, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { AccentButtons } from '../components/AccentButtons';
 import { Button } from '../components/Button';
 import { SenseList } from '../components/SenseList';
+import { themedStyles, useTheme } from '../context/ThemeContext';
 import { useWords } from '../context/WordsContext';
 import { dueLabel } from '../lib/dates';
-import { speakWord } from '../lib/speech';
 import { titleLines } from '../lib/srs';
-import { lookUpWord } from '../lib/dictionary';
+import { lookUpWord, webSearchUrl, WordNotFoundError } from '../lib/dictionary';
 import type { WordEntry } from '../lib/types';
 import { wordId } from '../lib/wordId';
 import type { WordStackParamList } from '../navigation';
-import { colors, fonts, fontSize, radius, spacing } from '../theme';
+import { fonts, fontSize, radius, spacing } from '../theme';
 
 type Props = NativeStackScreenProps<WordStackParamList, 'WordDetail'>;
 
+const searchWeb = (word: string) =>
+  Linking.openURL(webSearchUrl(word)).catch(() =>
+    Alert.alert('Couldn’t open your browser', 'Please try again.'),
+  );
+
 export function WordDetailScreen({ route, navigation }: Props) {
+  const { colors } = useTheme();
+  const styles = useStyles();
   const { word } = route.params;
-  const { getWord, addWord, removeWord, settings } = useWords();
+  const { getWord, addWord, removeWord } = useWords();
   const saved = getWord(word);
 
   const [fetched, setFetched] = useState<WordEntry | null>(null);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<Error | null>(null);
   const [loading, setLoading] = useState(!saved);
 
   useEffect(() => {
@@ -33,7 +41,7 @@ export function WordDetailScreen({ route, navigation }: Props) {
     setError(null);
     lookUpWord(word)
       .then((entry) => !cancelled && setFetched(entry))
-      .catch((e: Error) => !cancelled && setError(e.message))
+      .catch((e: Error) => !cancelled && setError(e))
       .finally(() => !cancelled && setLoading(false));
     return () => {
       cancelled = true;
@@ -54,8 +62,20 @@ export function WordDetailScreen({ route, navigation }: Props) {
   if (!entry) {
     return (
       <View style={styles.center}>
-        <Text style={styles.errorTitle}>Nothing found</Text>
-        <Text style={styles.errorText}>{error}</Text>
+        {error instanceof WordNotFoundError ? (
+          <>
+            <Text style={styles.errorTitle}>Sorry about that!</Text>
+            <Text style={styles.errorText}>
+              Our dictionaries don’t have “{word}”. You can look it up on Google instead.
+            </Text>
+            <Button label="Search on Google" onPress={() => searchWeb(word)} />
+          </>
+        ) : (
+          <>
+            <Text style={styles.errorTitle}>Something went wrong</Text>
+            <Text style={styles.errorText}>{error?.message}</Text>
+          </>
+        )}
         <Button label="Back to search" variant="secondary" onPress={() => navigation.goBack()} />
       </View>
     );
@@ -70,24 +90,16 @@ export function WordDetailScreen({ route, navigation }: Props) {
   return (
     <ScrollView style={styles.container} contentContainerStyle={styles.content}>
       <View style={styles.header}>
-        <View style={{ flex: 1 }}>
-          <Text
-            style={styles.word}
-            numberOfLines={titleLines(entry.word)}
-            adjustsFontSizeToFit
-            minimumFontScale={0.6}
-          >
-            {entry.word}
-          </Text>
-          {!!entry.phonetic && <Text style={styles.phonetic}>{entry.phonetic}</Text>}
-        </View>
-        <Pressable
-          accessibilityLabel="Say the word"
-          onPress={() => speakWord(entry.word, settings.pronunciation)}
-          style={styles.speak}
+        <Text
+          style={styles.word}
+          numberOfLines={titleLines(entry.word)}
+          adjustsFontSizeToFit
+          minimumFontScale={0.6}
         >
-          <Text style={styles.speakIcon}>🔊</Text>
-        </Pressable>
+          {entry.word}
+        </Text>
+        {!!entry.phonetic && <Text style={styles.phonetic}>{entry.phonetic}</Text>}
+        <AccentButtons word={entry.word} style={{ marginTop: spacing.md }} />
       </View>
 
       {saved ? (
@@ -102,46 +114,43 @@ export function WordDetailScreen({ route, navigation }: Props) {
       )}
 
       <SenseList senses={entry.senses} />
-      <Text style={styles.credit}>Definitions from Wiktionary via the Free Dictionary API.</Text>
+      <Text style={styles.credit}>
+        {entry.source === 'wiktionary'
+          ? 'Definitions from Wiktionary (CC BY-SA 4.0).'
+          : 'Definitions from Wiktionary via the Free Dictionary API.'}
+      </Text>
     </ScrollView>
   );
 }
 
-const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: colors.background },
-  content: { padding: spacing.lg, paddingBottom: spacing.xl * 2 },
-  center: {
-    flex: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-    padding: spacing.xl,
-    backgroundColor: colors.background,
-    gap: spacing.md,
-  },
-  header: { flexDirection: 'row', alignItems: 'center', marginBottom: spacing.lg },
-  word: { fontSize: fontSize.display, fontFamily: fonts.display, color: colors.text },
-  phonetic: { fontSize: fontSize.body, color: colors.muted, marginTop: 2 },
-  speak: {
-    width: 48,
-    height: 48,
-    borderRadius: 24,
-    backgroundColor: colors.primarySoft,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  speakIcon: { fontSize: 22 },
-  savedBox: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    backgroundColor: colors.primarySoft,
-    borderRadius: radius.md,
-    padding: spacing.md,
-    marginBottom: spacing.lg,
-  },
-  savedText: { color: colors.primary, fontWeight: '600', fontSize: fontSize.small },
-  remove: { color: colors.danger, fontWeight: '600', fontSize: fontSize.small },
-  errorTitle: { fontSize: fontSize.title, fontFamily: fonts.display, color: colors.text },
-  errorText: { fontSize: fontSize.small, color: colors.muted, textAlign: 'center' },
-  credit: { fontSize: fontSize.caption, color: colors.muted, marginTop: spacing.lg },
-});
+const useStyles = themedStyles((colors) =>
+  StyleSheet.create({
+    container: { flex: 1, backgroundColor: colors.background },
+    content: { padding: spacing.lg, paddingBottom: spacing.xl * 2 },
+    center: {
+      flex: 1,
+      alignItems: 'center',
+      justifyContent: 'center',
+      padding: spacing.xl,
+      backgroundColor: colors.background,
+      gap: spacing.md,
+    },
+    header: { marginBottom: spacing.lg },
+    word: { fontSize: fontSize.display, fontFamily: fonts.display, color: colors.text },
+    phonetic: { fontSize: fontSize.body, color: colors.muted, marginTop: 2 },
+    savedBox: {
+      flexDirection: 'row',
+      justifyContent: 'space-between',
+      alignItems: 'center',
+      backgroundColor: colors.primarySoft,
+      borderRadius: radius.md,
+      padding: spacing.md,
+      marginBottom: spacing.lg,
+    },
+    savedText: { color: colors.primary, fontWeight: '600', fontSize: fontSize.small },
+    remove: { color: colors.danger, fontWeight: '600', fontSize: fontSize.small },
+    errorTitle: { fontSize: fontSize.title, fontFamily: fonts.display, color: colors.text },
+    errorText: { fontSize: fontSize.small, color: colors.muted, textAlign: 'center' },
+    credit: { fontSize: fontSize.caption, color: colors.muted, marginTop: spacing.lg },
+  }),
+);

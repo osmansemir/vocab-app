@@ -1,10 +1,12 @@
 import React from 'react';
 import { StyleSheet, Text, View } from 'react-native';
+import { themedStyles } from '../context/ThemeContext';
 import type { Sense } from '../lib/types';
-import { colors, fonts, fontSize, spacing } from '../theme';
+import { fonts, fontSize, spacing } from '../theme';
 
 /** Definitions grouped by part of speech, each with its example sentence. */
 export function SenseList({ senses, limit }: { senses: Sense[]; limit?: number }) {
+  const styles = useStyles();
   const shown = limit ? senses.slice(0, limit) : senses;
   const groups: { partOfSpeech: string; senses: Sense[] }[] = [];
   for (const sense of shown) {
@@ -35,18 +37,20 @@ export function SenseList({ senses, limit }: { senses: Sense[]; limit?: number }
   );
 }
 
-const styles = StyleSheet.create({
-  group: { marginBottom: spacing.lg },
-  pos: {
-    fontSize: fontSize.caption,
-    fontFamily: fonts.display,
-    color: colors.goldDeep,
-    textTransform: 'uppercase',
-    letterSpacing: 0.6,
-    marginBottom: spacing.sm,
-  },
-  sense: { marginBottom: spacing.md },
-  definition: { fontSize: fontSize.body, lineHeight: 23, color: colors.text },
-  example: { fontSize: fontSize.small, lineHeight: 21, color: colors.muted, fontStyle: 'italic', marginTop: 4 },
-  synonyms: { fontSize: fontSize.caption, color: colors.muted, marginTop: 4 },
-});
+const useStyles = themedStyles((colors) =>
+  StyleSheet.create({
+    group: { marginBottom: spacing.lg },
+    pos: {
+      fontSize: fontSize.caption,
+      fontFamily: fonts.display,
+      color: colors.goldDeep,
+      textTransform: 'uppercase',
+      letterSpacing: 0.6,
+      marginBottom: spacing.sm,
+    },
+    sense: { marginBottom: spacing.md },
+    definition: { fontSize: fontSize.body, lineHeight: 23, color: colors.text },
+    example: { fontSize: fontSize.small, lineHeight: 21, color: colors.muted, fontStyle: 'italic', marginTop: 4 },
+    synonyms: { fontSize: fontSize.caption, color: colors.muted, marginTop: 4 },
+  }),
+);

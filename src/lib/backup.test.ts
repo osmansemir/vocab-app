@@ -35,6 +35,11 @@ describe('createBackup and parseBackup', () => {
     expect(parseBackup(createBackup([word], now))).toEqual({ ok: true, words: [word], skipped: 0 });
   });
 
+  it('keeps where a word came from', () => {
+    const word: SavedWord = { ...saved('rizz'), source: 'wiktionary' };
+    expect(parseBackup(createBackup([word], now))).toEqual({ ok: true, words: [word], skipped: 0 });
+  });
+
   it('names the file after the local day', () => {
     expect(backupFileName(now)).toBe('vocahoarder-2027-01-05.json');
   });
