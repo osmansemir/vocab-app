@@ -17,6 +17,7 @@ import {
   type ReminderTime,
   type ThemeSetting,
 } from '../lib/settings';
+import { toggleLevel, WORD_LEVELS, wordCount } from '../lib/wordLevels';
 import { fonts, fontSize, radius, spacing } from '../theme';
 
 const PACE_OPTIONS: { value: Pace; label: string }[] = [
@@ -172,6 +173,30 @@ export function SettingsScreen() {
         <Text style={[styles.label, { marginTop: spacing.md }]}>Pace</Text>
         <Segmented options={PACE_OPTIONS} value={settings.pace} onChange={(pace) => updateSettings({ pace })} />
         <Text style={styles.hint}>{PACE_HINT[settings.pace]} Applies from each word’s next review.</Text>
+      </Section>
+
+      <Section title="Word of the day">
+        <Text style={styles.label}>Levels</Text>
+        <View style={styles.segmented}>
+          {WORD_LEVELS.map((level) => {
+            const checked = settings.wordLevels.includes(level);
+            return (
+              <Pressable
+                key={level}
+                onPress={() => updateSettings({ wordLevels: toggleLevel(settings.wordLevels, level) })}
+                accessibilityRole="checkbox"
+                accessibilityState={{ checked }}
+                style={[styles.segment, checked && styles.segmentSelected]}
+              >
+                <Text style={[styles.segmentText, checked && styles.segmentTextSelected]}>{level}</Text>
+              </Pressable>
+            );
+          })}
+        </View>
+        <Text style={styles.hint}>
+          {wordCount(settings.wordLevels).toLocaleString()} words to draw from. A1 is beginner, C2 is the most advanced.
+          Pick at least one.
+        </Text>
       </Section>
 
       <Section title="Backup">

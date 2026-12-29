@@ -15,6 +15,9 @@ Built with Expo (SDK 58), React Native and TypeScript.
   of speech, example sentences and similar words. Tap 🔊 US or 🔊 UK to
   hear it in each accent; flashcards have both buttons too. Suggestions drop down
   as you type, with words you've already saved first.
+- **Word of the day:** a new word on the Search screen each day, from the learner
+  levels you choose (A1 to C2). Tap 🔀 Shuffle for another one, or tap the word to
+  open it. It's only added to your words if you save it.
 - **Save:** "Save word" keeps the full entry on the phone (AsyncStorage), so saved
   words open without internet. Searching new words needs internet.
 - **My words:** every saved word, newest first, with a filter box and when each
@@ -32,8 +35,8 @@ Built with Expo (SDK 58), React Native and TypeScript.
   replanned whenever your words or settings change, so open the app at least
   once a month to keep them coming.
 - **Settings:** light or dark theme (or follow the phone), reminder times, a limit on cards per session (Off, 10, 20 or
-  50), review pace (Relaxed, Normal or Intensive), which accent is shown first, and
-  a reset that starts every word over.
+  50), review pace (Relaxed, Normal or Intensive), which accent is shown first,
+  the levels the word of the day comes from, and a reset that starts every word over.
 
 ## Back up your words
 
@@ -110,6 +113,10 @@ src/lib/srs.ts               SM-2 scheduler
 src/lib/speech.ts            says words in a US or UK voice
 src/lib/storage.ts           AsyncStorage persistence
 src/lib/suggestions.ts       search suggestions from saved words and Datamuse
+src/lib/wordOfDay.ts         today's word: how long it lasts, reading it back
+src/lib/wordLevels.ts        random words by level
+src/hooks/useWordOfDay.ts    picks, looks up and shuffles today's word
+src/data/                    word lists by level (see the README there)
 src/lib/backup.ts            backup format, validation and merging
 src/lib/backupFile.ts        shares and picks backup files
 src/lib/settings.ts          settings, defaults and validation
@@ -143,6 +150,9 @@ Third-party content:
 
 - [Fredoka](https://github.com/hafontia/Fredoka-One) (Copyright 2016 The Fredoka Project Authors) font, installed from npm
   (`@expo-google-fonts/fredoka`), under the SIL Open Font License 1.1.
+- The word of the day comes from *The CEFR-J Wordlist Version 1.5* (compiled by
+  Yukio Tono, Tokyo University of Foreign Studies) and the Octanove Vocabulary
+  Profile C1/C2 (CC BY-SA 4.0). See [src/data/README.md](src/data/README.md).
 - Word definitions are fetched at runtime from the
   [Free Dictionary API](https://dictionaryapi.dev) and come from Wiktionary,
   under CC BY-SA 3.0. None are stored in this repository.

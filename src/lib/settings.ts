@@ -1,3 +1,5 @@
+import { WORD_LEVELS, type WordLevel } from './wordLevels';
+
 export type ReminderTime = { hour: number; minute: number };
 export type Pace = 'relaxed' | 'normal' | 'intensive';
 export type Pronunciation = 'en-US' | 'en-GB';
@@ -13,6 +15,8 @@ export type Settings = {
   pace: Pace;
   pronunciation: Pronunciation;
   theme: ThemeSetting;
+  /** Levels the word of the day comes from. Never empty. */
+  wordLevels: WordLevel[];
 };
 
 export const MAX_REMINDERS = 3;
@@ -29,6 +33,7 @@ export const DEFAULT_SETTINGS: Settings = {
   pace: 'normal',
   pronunciation: 'en-US',
   theme: 'system',
+  wordLevels: WORD_LEVELS,
 };
 
 const isRecord = (value: unknown): value is Record<string, unknown> =>
@@ -54,6 +59,11 @@ function pick<T>(value: unknown, allowed: readonly T[], fallback: T): T {
   return allowed.includes(value as T) ? (value as T) : fallback;
 }
 
+function parseLevels(value: unknown): WordLevel[] {
+  const levels = Array.isArray(value) ? WORD_LEVELS.filter((level) => value.includes(level)) : [];
+  return levels.length > 0 ? levels : DEFAULT_SETTINGS.wordLevels;
+}
+
 /** Read stored settings, replacing anything invalid with its default. */
 export function parseSettings(raw: unknown): Settings {
   if (!isRecord(raw)) return DEFAULT_SETTINGS;
@@ -66,6 +76,7 @@ export function parseSettings(raw: unknown): Settings {
     pace: pick(raw.pace, PACES, DEFAULT_SETTINGS.pace),
     pronunciation: pick(raw.pronunciation, PRONUNCIATIONS, DEFAULT_SETTINGS.pronunciation),
     theme: pick(raw.theme, THEMES, DEFAULT_SETTINGS.theme),
+    wordLevels: parseLevels(raw.wordLevels),
   };
 }
 

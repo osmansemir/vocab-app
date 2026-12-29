@@ -20,6 +20,12 @@ describe('parseSettings', () => {
     expect(parseSettings({ pace: 'relaxed' }).theme).toBe('system');
   });
 
+  it('keeps the chosen word levels, and uses all of them when none are valid', () => {
+    expect(parseSettings({ wordLevels: ['C1', 'B2', 'Z9'] }).wordLevels).toEqual(['B2', 'C1']);
+    expect(parseSettings({ wordLevels: [] }).wordLevels).toEqual(DEFAULT_SETTINGS.wordLevels);
+    expect(parseSettings({ pace: 'relaxed' }).wordLevels).toHaveLength(6);
+  });
+
   it('drops invalid and duplicate reminder times, sorts them and keeps at most 3', () => {
     const s = parseSettings({
       reminderTimes: [t(20), t(8), t(8), t(25), t(9, 15), t(7)],

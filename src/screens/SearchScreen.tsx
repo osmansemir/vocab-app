@@ -2,8 +2,10 @@ import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import React, { useEffect, useState } from 'react';
 import { FlatList, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { Button } from '../components/Button';
+import { WordOfDayCard } from '../components/WordOfDayCard';
 import { themedStyles, useTheme } from '../context/ThemeContext';
 import { useWords } from '../context/WordsContext';
+import { useWordOfDay } from '../hooks/useWordOfDay';
 import { normalizeQuery } from '../lib/dictionary';
 import {
   fetchSuggestions,
@@ -25,6 +27,7 @@ export function SearchScreen({ navigation }: Props) {
   const [query, setQuery] = useState('');
   const { words } = useWords();
   const recent = words.slice(0, 5);
+  const wordOfDay = useWordOfDay();
 
   const [open, setOpen] = useState(false);
   const [remote, setRemote] = useState<RemoteSuggestions>({ query: '', words: [] });
@@ -96,6 +99,18 @@ export function SearchScreen({ navigation }: Props) {
         </ScrollView>
       )}
       <Button label="Search" onPress={submit} disabled={!query.trim()} />
+
+      {suggestions.length === 0 && wordOfDay && (
+        <WordOfDayCard
+          word={wordOfDay.word}
+          level={wordOfDay.level}
+          entry={wordOfDay.entry}
+          saved={wordOfDay.saved}
+          lookupFailed={wordOfDay.lookupFailed}
+          onOpen={() => openWord(wordOfDay.word)}
+          onShuffle={wordOfDay.shuffle}
+        />
+      )}
 
       {suggestions.length === 0 && recent.length > 0 && (
         <>
