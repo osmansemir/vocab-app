@@ -1,4 +1,5 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
+import { mergeWords } from '../lib/backup';
 import { applyReminders } from '../lib/notifications';
 import { DEFAULT_SETTINGS, normalizeTimes, type Settings } from '../lib/settings';
 import { newSrsState, review, type Grade } from '../lib/srs';
@@ -18,6 +19,8 @@ type WordsContextValue = {
   updateSettings: (patch: Partial<Settings>) => Promise<boolean>;
   /** Start every word over, due today. */
   resetSchedule: () => void;
+  /** Merge words from a backup into the saved ones. Never removes a word. */
+  importWords: (imported: SavedWord[]) => void;
 };
 
 const RESCHEDULE_DELAY_MS = 1000;
@@ -86,6 +89,7 @@ export function WordsProvider({ children }: { children: React.ReactNode }) {
           const now = new Date();
           return prev.map((w) => ({ ...w, srs: newSrsState(now) }));
         }),
+      importWords: (imported) => update((prev) => mergeWords(prev, imported).words),
       settings,
       updateSettings: async (patch) => {
         const next: Settings = { ...settingsRef.current, ...patch };
