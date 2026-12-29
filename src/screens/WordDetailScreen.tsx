@@ -1,11 +1,11 @@
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
-import * as Speech from 'expo-speech';
 import React, { useEffect, useState } from 'react';
 import { ActivityIndicator, Alert, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { Button } from '../components/Button';
 import { SenseList } from '../components/SenseList';
 import { useWords, wordId } from '../context/WordsContext';
 import { dueLabel } from '../lib/dates';
+import { speakWord } from '../lib/speech';
 import { titleLines } from '../lib/srs';
 import { lookUpWord } from '../lib/dictionary';
 import type { WordEntry } from '../lib/types';
@@ -82,7 +82,7 @@ export function WordDetailScreen({ route, navigation }: Props) {
         </View>
         <Pressable
           accessibilityLabel="Say the word"
-          onPress={() => Speech.speak(entry.word, { language: settings.pronunciation })}
+          onPress={() => speakWord(entry.word, settings.pronunciation)}
           style={styles.speak}
         >
           <Text style={styles.speakIcon}>🔊</Text>

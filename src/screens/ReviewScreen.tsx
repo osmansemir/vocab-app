@@ -1,11 +1,11 @@
 import type { BottomTabScreenProps } from '@react-navigation/bottom-tabs';
-import * as Speech from 'expo-speech';
 import React, { useEffect, useMemo, useState } from 'react';
 import { Image, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { Button } from '../components/Button';
 import { SenseList } from '../components/SenseList';
 import { useWords } from '../context/WordsContext';
 import { daysUntil, formatInterval } from '../lib/dates';
+import { speakWord } from '../lib/speech';
 import {
   dueWords,
   GRADES,
@@ -85,7 +85,7 @@ export function ReviewScreen({ route }: Props) {
           {current.word}
         </Text>
         {!!current.phonetic && <Text style={styles.phonetic}>{current.phonetic}</Text>}
-        <Pressable onPress={() => Speech.speak(current.word, { language: settings.pronunciation })}>
+        <Pressable onPress={() => speakWord(current.word, settings.pronunciation)}>
           <Text style={styles.speak}>🔊 Say it</Text>
         </Pressable>
         {revealed ? (
