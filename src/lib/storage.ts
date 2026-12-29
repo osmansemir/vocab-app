@@ -3,6 +3,8 @@ import { DEFAULT_SETTINGS, migrateLegacyReminder, parseSettings, type Settings }
 import type { SavedWord } from './types';
 
 const WORDS_KEY = 'vocab.words.v1';
+/** A copy of saved words that couldn't be read, kept so they can be rescued. */
+const UNREADABLE_WORDS_KEY = 'vocab.words.unreadable';
 /** The old single-reminder setting, read once to migrate it. */
 const REMINDER_KEY = 'vocab.reminder.v1';
 const SETTINGS_KEY = 'vocab.settings.v1';
@@ -10,12 +12,17 @@ const SETTINGS_KEY = 'vocab.settings.v1';
 export async function loadWords(): Promise<SavedWord[]> {
   const raw = await AsyncStorage.getItem(WORDS_KEY);
   if (!raw) return [];
-  try {
-    const parsed = JSON.parse(raw);
-    return Array.isArray(parsed) ? (parsed as SavedWord[]) : [];
-  } catch {
-    return [];
-  }
+  const parsed = parseJson(raw);
+  if (Array.isArray(parsed)) return parsed as SavedWord[];
+  // The next save overwrites WORDS_KEY, so set the unreadable data aside first.
+  await keepUnreadableWords(raw).catch(() => {});
+  return [];
+}
+
+/** Keeps only the first copy: later ones could hold far fewer words. */
+async function keepUnreadableWords(raw: string): Promise<void> {
+  if ((await AsyncStorage.getItem(UNREADABLE_WORDS_KEY)) !== null) return;
+  await AsyncStorage.setItem(UNREADABLE_WORDS_KEY, raw);
 }
 
 export async function saveWords(words: SavedWord[]): Promise<void> {
