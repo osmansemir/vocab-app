@@ -29,6 +29,7 @@ export function newSrsState(now: Date): SrsState {
     ease: START_EASE,
     dueDate: dayKey(now),
     lapses: 0,
+    reviewCount: 0,
   };
 }
 
@@ -69,6 +70,7 @@ export function review(state: SrsState, grade: Grade, now: Date, pace: Pace = 'n
     ease: nextEase(state.ease, quality),
     dueDate: dayKey(addDays(now, intervalDays)),
     lapses: passed ? state.lapses : state.lapses + 1,
+    reviewCount: (state.reviewCount ?? 0) + 1,
     lastReviewedAt: now.toISOString(),
   };
 }

@@ -29,6 +29,17 @@ function runGrades(grades: Grade[], start = day('2027-01-01')) {
   return { state, intervals };
 }
 
+describe('reviewCount', () => {
+  it('counts every review, including forgotten ones', () => {
+    expect(runGrades(['good', 'again', 'hard', 'easy']).state.reviewCount).toBe(4);
+  });
+
+  it('starts from zero for words saved before reviews were counted', () => {
+    const { reviewCount: _, ...old } = newSrsState(day('2027-01-01'));
+    expect(review(old, 'good', day('2027-01-01')).reviewCount).toBe(1);
+  });
+});
+
 describe('newSrsState', () => {
   it('is due the same day it is saved', () => {
     const s = newSrsState(day('2027-03-05'));

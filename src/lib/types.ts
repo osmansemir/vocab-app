@@ -22,6 +22,8 @@ export type SrsState = {
   dueDate: string;
   /** How many times the word was forgotten. */
   lapses: number;
+  /** Every review so far. Missing on words last reviewed before this was counted. */
+  reviewCount?: number;
   lastReviewedAt?: string;
 };
 
