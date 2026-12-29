@@ -19,6 +19,8 @@ type WordsContextValue = {
   settings: Settings;
   /** Change some settings. Resolves to false if new reminders couldn't be scheduled. */
   updateSettings: (patch: Partial<Settings>) => Promise<boolean>;
+  /** Call after today's word changes, so its notification names the new one. */
+  replanReminders: () => void;
   /** Start every word over, due today. */
   resetSchedule: () => void;
   /** Merge words from a backup into the saved ones. Never removes a word. */
@@ -45,12 +47,14 @@ export function WordsProvider({ children }: { children: React.ReactNode }) {
     })();
   }, []);
 
-  // Reschedule reminders whenever the words change (and once on launch, which
+  // Reschedule reminders whenever the words or today's word change (and once on launch, which
   // also restores them after app updates). Debounced so a review session
   // reschedules once, not after every card.
   const settingsRef = useRef(settings);
   settingsRef.current = settings;
   const isLaunch = useRef(true);
+  const [replanCount, setReplanCount] = useState(0);
+  const replanReminders = useCallback(() => setReplanCount((n) => n + 1), []);
   useEffect(() => {
     if (!ready) return;
     const timer = setTimeout(() => {
@@ -58,7 +62,7 @@ export function WordsProvider({ children }: { children: React.ReactNode }) {
       isLaunch.current = false;
     }, RESCHEDULE_DELAY_MS);
     return () => clearTimeout(timer);
-  }, [ready, words]);
+  }, [ready, words, replanCount]);
 
   // Keep the phone's copy in step with every change.
   const update = useCallback((change: (prev: SavedWord[]) => SavedWord[]) => {
@@ -89,6 +93,7 @@ export function WordsProvider({ children }: { children: React.ReactNode }) {
             w.id === id ? { ...w, srs: review(w.srs, grade, new Date(), settings.pace) } : w,
           ),
         ),
+      replanReminders,
       resetSchedule: () =>
         update((prev) => {
           const now = new Date();
@@ -102,16 +107,20 @@ export function WordsProvider({ children }: { children: React.ReactNode }) {
         settingsRef.current = next;
         setSettings(next);
         await saveSettings(next);
-        const remindersChanged = 'reminderTimes' in patch || 'maxCardsPerSession' in patch;
+        const remindersChanged =
+          'reminderTimes' in patch ||
+          'maxCardsPerSession' in patch ||
+          'wordOfDayTime' in patch ||
+          'wordLevels' in patch;
         if (!remindersChanged) return true;
         try {
-          return await applyReminders(next, words, { askIfNeeded: patch.reminderTimes !== undefined });
+          return await applyReminders(next, words, { askIfNeeded: !!patch.reminderTimes || !!patch.wordOfDayTime });
         } catch {
           return false;
         }
       },
     }),
-    [ready, settingsLoaded, words, settings, update],
+    [ready, settingsLoaded, words, settings, update, replanReminders],
   );
 
   return <WordsContext.Provider value={value}>{children}</WordsContext.Provider>;

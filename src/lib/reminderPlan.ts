@@ -1,7 +1,9 @@
-import { addDays } from './dates';
+import { addDays, dayKey } from './dates';
 import type { Settings } from './settings';
 import { dueWords } from './srs';
 import type { SavedWord } from './types';
+import { wordForDay, type WordLevel } from './wordLevels';
+import { isCurrent, type WordOfDay } from './wordOfDay';
 
 /** Days of notifications planned ahead; replanned on every launch and change. */
 const REMINDER_DAYS_AHEAD = 30;
@@ -44,6 +46,34 @@ export function planNotifications(
       const date = new Date(day.getFullYear(), day.getMonth(), day.getDate(), hour, minute);
       if (date > now) plan.push({ date, dueCount, firstWord: due[0].word });
     }
+  }
+  return plan;
+}
+
+export type PlannedWordOfDay = { date: Date; word: string; level: WordLevel };
+
+/**
+ * A word of the day notification for each day ahead. Today's names the word on
+ * the card, which may have been shuffled.
+ */
+export function planWordOfDay(
+  words: Pick<SavedWord, 'id'>[],
+  settings: Pick<Settings, 'wordOfDayTime' | 'wordLevels'>,
+  todaysPick: WordOfDay | null,
+  now: Date,
+  daysAhead: number,
+): PlannedWordOfDay[] {
+  const { wordOfDayTime: time, wordLevels } = settings;
+  if (!time) return [];
+  const saved = new Set(words.map((w) => w.id));
+  const plan: PlannedWordOfDay[] = [];
+  for (let i = 0; i < daysAhead; i++) {
+    const day = addDays(now, i);
+    const date = new Date(day.getFullYear(), day.getMonth(), day.getDate(), time.hour, time.minute);
+    if (date <= now) continue;
+    const key = dayKey(day);
+    const { word, level } = isCurrent(todaysPick, key, wordLevels) ? todaysPick : wordForDay(key, wordLevels, saved);
+    plan.push({ date, word, level });
   }
   return plan;
 }

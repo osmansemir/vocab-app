@@ -1,4 +1,4 @@
-import { randomWord, toggleLevel, WORD_LEVELS, wordCount } from './wordLevels';
+import { randomWord, toggleLevel, WORD_LEVELS, wordCount, wordForDay } from './wordLevels';
 
 describe('toggleLevel', () => {
   it('adds and removes levels, keeping them in order', () => {
@@ -8,6 +8,27 @@ describe('toggleLevel', () => {
 
   it('keeps the last level', () => {
     expect(toggleLevel(['C1'], 'C1')).toEqual(['C1']);
+  });
+});
+
+describe('wordForDay', () => {
+  const none = new Set<string>();
+
+  it('gives the same word all day and different ones on other days', () => {
+    expect(wordForDay('2027-01-01', WORD_LEVELS, none)).toEqual(wordForDay('2027-01-01', WORD_LEVELS, none));
+    const days = Array.from({ length: 28 }, (_, i) => `2027-01-${String(i + 1).padStart(2, '0')}`);
+    expect(new Set(days.map((day) => wordForDay(day, WORD_LEVELS, none).word)).size).toBeGreaterThan(25);
+  });
+
+  it('stays within the chosen levels', () => {
+    expect(wordForDay('2027-01-01', ['C2'], none).level).toBe('C2');
+  });
+
+  it('moves on from saved words, but still gives one when all are saved', () => {
+    const { word } = wordForDay('2027-01-01', ['C1'], none);
+    expect(wordForDay('2027-01-01', ['C1'], new Set([word])).word).not.toBe(word);
+    const everything = { has: () => true } as unknown as Set<string>;
+    expect(wordForDay('2027-01-01', ['C1'], everything).word).toBe(word);
   });
 });
 

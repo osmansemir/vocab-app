@@ -3,8 +3,10 @@ import {
   notificationBody,
   notificationTitle,
   planNotifications,
+  planWordOfDay,
   reminderDaysAhead,
 } from './reminderPlan';
+import { wordForDay } from './wordLevels';
 
 const at = (iso: string) => new Date(iso);
 
@@ -61,6 +63,40 @@ describe('planNotifications', () => {
     const [first] = planNotifications(words, settings([[20, 0]]), at('2027-01-01T09:00:00'), 1);
     expect(first.firstWord).toBe('alpha');
     expect(first.dueCount).toBe(2);
+  });
+});
+
+describe('planWordOfDay', () => {
+  const settings = { wordOfDayTime: { hour: 9, minute: 0 }, wordLevels: ['C1' as const] };
+  const none = new Set<string>();
+
+  it('plans nothing when turned off', () => {
+    expect(planWordOfDay([], { ...settings, wordOfDayTime: null }, null, at('2027-01-01T08:00:00'), 5)).toEqual([]);
+  });
+
+  it('names the word the app will show each day, even with no saved words', () => {
+    const plan = planWordOfDay([], settings, null, at('2027-01-01T08:00:00'), 2);
+    expect(plan).toEqual([
+      { date: new Date(2027, 0, 1, 9, 0), ...wordForDay('2027-01-01', ['C1'], none) },
+      { date: new Date(2027, 0, 2, 9, 0), ...wordForDay('2027-01-02', ['C1'], none) },
+    ]);
+  });
+
+  it('starts tomorrow once the time has passed', () => {
+    const plan = planWordOfDay([], settings, null, at('2027-01-01T09:00:00'), 2);
+    expect(plan.map((p) => dayKey(p.date))).toEqual(['2027-01-02']);
+  });
+
+  it('uses a shuffled word for today only', () => {
+    const pick = { day: '2027-01-01', word: 'candid', level: 'C1' as const };
+    const plan = planWordOfDay([], settings, pick, at('2027-01-01T08:00:00'), 2);
+    expect(plan.map((p) => p.word)).toEqual(['candid', wordForDay('2027-01-02', ['C1'], none).word]);
+  });
+
+  it('skips saved words', () => {
+    const { word } = wordForDay('2027-01-01', ['C1'], none);
+    const [first] = planWordOfDay([{ id: word }], settings, null, at('2027-01-01T08:00:00'), 1);
+    expect(first.word).not.toBe(word);
   });
 });
 

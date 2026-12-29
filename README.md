@@ -27,13 +27,15 @@ Built with Expo (SDK 58), React Native and TypeScript.
   when the word will come back. "Again" shows the card once more at the end of the
   session and brings it back tomorrow. The answer starts with the first three
   definitions; "Show all" reveals the rest.
-- **Reminders:** up to 3 a day (8:00 PM by default), only on days that have
-  words due. A later reminder is skipped once you've done your review. The
+- **Reminders:** review reminders and a word of the day reminder, set separately.
+  Review reminders come up to 3 times a day (8:00 PM by default), only on days
+  that have words due. A later reminder is skipped once you've done your review. The
   notification says how many words are waiting and which one comes first
   (`📚 5 words to review · Starting with “ephemeral” · about 2 min`); tapping it
-  opens Review and starts a session. Reminders are planned 30 days ahead and
-  replanned whenever your words or settings change, so open the app at least
-  once a month to keep them coming.
+  opens Review and starts a session. The word of the day reminder is off until
+  you add it; it names the day's word, and tapping it opens that word. Reminders
+  are planned 30 days ahead and replanned whenever your words or settings change,
+  so open the app at least once a month to keep them coming.
 - **Settings:** light or dark theme (or follow the phone), reminder times, a limit on cards per session (Off, 10, 20 or
   50), review pace (Relaxed, Normal or Intensive), which accent is shown first,
   the levels the word of the day comes from, and a reset that starts every word over.

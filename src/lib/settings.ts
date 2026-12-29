@@ -8,7 +8,7 @@ export type Pronunciation = 'en-US' | 'en-GB';
 export type ThemeSetting = 'system' | 'light' | 'dark';
 
 export type Settings = {
-  /** Up to 3 times a day, sorted. Empty means reminders are off. */
+  /** Review reminders: up to 3 times a day, sorted. Empty means they're off. */
   reminderTimes: ReminderTime[];
   /** Most cards in one review session; null means no limit. */
   maxCardsPerSession: number | null;
@@ -17,6 +17,8 @@ export type Settings = {
   theme: ThemeSetting;
   /** Levels the word of the day comes from. Never empty. */
   wordLevels: WordLevel[];
+  /** When to send the word of the day; null means never. */
+  wordOfDayTime: ReminderTime | null;
 };
 
 export const MAX_REMINDERS = 3;
@@ -27,6 +29,9 @@ export const THEMES: ThemeSetting[] = ['system', 'light', 'dark'];
 
 const DEFAULT_TIME: ReminderTime = { hour: 20, minute: 0 };
 
+/** Suggested when the word of the day reminder is turned on. */
+export const DEFAULT_WORD_OF_DAY_TIME: ReminderTime = { hour: 9, minute: 0 };
+
 export const DEFAULT_SETTINGS: Settings = {
   reminderTimes: [DEFAULT_TIME],
   maxCardsPerSession: null,
@@ -34,6 +39,7 @@ export const DEFAULT_SETTINGS: Settings = {
   pronunciation: 'en-US',
   theme: 'system',
   wordLevels: WORD_LEVELS,
+  wordOfDayTime: null,
 };
 
 const isRecord = (value: unknown): value is Record<string, unknown> =>
@@ -77,6 +83,7 @@ export function parseSettings(raw: unknown): Settings {
     pronunciation: pick(raw.pronunciation, PRONUNCIATIONS, DEFAULT_SETTINGS.pronunciation),
     theme: pick(raw.theme, THEMES, DEFAULT_SETTINGS.theme),
     wordLevels: parseLevels(raw.wordLevels),
+    wordOfDayTime: parseTime(raw.wordOfDayTime),
   };
 }
 

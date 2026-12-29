@@ -8,6 +8,7 @@ import { importPrompt, mergeWords, parseBackup } from '../lib/backup';
 import { pickBackupText, shareBackup } from '../lib/backupFile';
 import { formatTime } from '../lib/notifications';
 import {
+  DEFAULT_WORD_OF_DAY_TIME,
   MAX_CARDS_OPTIONS,
   MAX_REMINDERS,
   nextFreeTime,
@@ -51,6 +52,17 @@ const MAX_CARDS_CHOICES = MAX_CARDS_OPTIONS.map((value) => ({
 const notificationsOff = () =>
   Alert.alert('Notifications are off', 'Allow notifications for this app in your phone settings.');
 
+function pickTime(current: ReminderTime, onPick: (time: ReminderTime) => void) {
+  if (Platform.OS !== 'android') return;
+  const value = new Date();
+  value.setHours(current.hour, current.minute, 0, 0);
+  DateTimePickerAndroid.open({
+    mode: 'time',
+    value,
+    onValueChange: (_event, date) => onPick({ hour: date.getHours(), minute: date.getMinutes() }),
+  });
+}
+
 export function SettingsScreen() {
   const styles = useStyles();
   const { ready, words, settings, updateSettings, resetSchedule, importWords } = useWords();
@@ -62,20 +74,16 @@ export function SettingsScreen() {
     if (!ok && next.length > 0) notificationsOff();
   };
 
-  const editTime = (index: number) => {
-    if (Platform.OS !== 'android') return;
-    const value = new Date();
-    value.setHours(times[index].hour, times[index].minute, 0, 0);
-    DateTimePickerAndroid.open({
-      mode: 'time',
-      value,
-      onValueChange: (_event, date) => {
-        const time = { hour: date.getHours(), minute: date.getMinutes() };
-        const next = replaceTime(times, index, time);
-        if (next) saveTimes(next);
-        else Alert.alert('Already set', `You already have a reminder at ${formatTime(time.hour, time.minute)}.`);
-      },
+  const editTime = (index: number) =>
+    pickTime(times[index], (time) => {
+      const next = replaceTime(times, index, time);
+      if (next) saveTimes(next);
+      else Alert.alert('Already set', `You already have a reminder at ${formatTime(time.hour, time.minute)}.`);
     });
+
+  const saveWordOfDayTime = async (wordOfDayTime: ReminderTime | null) => {
+    const ok = await updateSettings({ wordOfDayTime });
+    if (!ok && wordOfDayTime) notificationsOff();
   };
 
   const addTime = () => {
@@ -134,33 +142,32 @@ export function SettingsScreen() {
       </Section>
 
       <Section title="Reminders">
-        {times.length === 0 && <Text style={styles.hint}>Reminders are off.</Text>}
+        <Text style={styles.subtitle}>Review</Text>
+        <Text style={styles.hint}>Up to {MAX_REMINDERS} a day, only on days with words due.</Text>
         {times.map((t, i) => (
-          <View key={`${t.hour}:${t.minute}`} style={styles.timeRow}>
-            <Pressable
-              onPress={() => editTime(i)}
-              accessibilityRole="button"
-              accessibilityHint="Opens a time picker"
-              style={styles.timeButton}
-            >
-              <Text style={styles.time}>{formatTime(t.hour, t.minute)}</Text>
-            </Pressable>
-            <Pressable
-              onPress={() => saveTimes(times.filter((_, j) => j !== i))}
-              accessibilityRole="button"
-              accessibilityLabel={`Remove the ${formatTime(t.hour, t.minute)} reminder`}
-              hitSlop={8}
-            >
-              <Text style={styles.remove}>✕</Text>
-            </Pressable>
-          </View>
+          <TimeRow
+            key={`${t.hour}:${t.minute}`}
+            time={t}
+            name="review"
+            onEdit={() => editTime(i)}
+            onRemove={() => saveTimes(times.filter((_, j) => j !== i))}
+          />
         ))}
-        {times.length < MAX_REMINDERS && (
-          <Pressable onPress={addTime} accessibilityRole="button">
-            <Text style={styles.add}>+ Add reminder</Text>
-          </Pressable>
+        {times.length < MAX_REMINDERS && <AddReminder name="review" onPress={addTime} />}
+
+        <View style={styles.divider} />
+        <Text style={styles.subtitle}>Word of the day</Text>
+        <Text style={styles.hint}>Once a day, with that day’s word.</Text>
+        {settings.wordOfDayTime ? (
+          <TimeRow
+            time={settings.wordOfDayTime}
+            name="word of the day"
+            onEdit={() => pickTime(settings.wordOfDayTime ?? DEFAULT_WORD_OF_DAY_TIME, saveWordOfDayTime)}
+            onRemove={() => saveWordOfDayTime(null)}
+          />
+        ) : (
+          <AddReminder name="word of the day" onPress={() => saveWordOfDayTime(DEFAULT_WORD_OF_DAY_TIME)} />
         )}
-        <Text style={styles.hint}>Only on days with words due.</Text>
       </Section>
 
       <Section title="Review">
@@ -245,6 +252,51 @@ function Section({ title, children }: { title: string; children: React.ReactNode
   );
 }
 
+/** A reminder's time: tap it to change it, or ✕ to remove it. */
+function TimeRow({
+  time,
+  name,
+  onEdit,
+  onRemove,
+}: {
+  time: ReminderTime;
+  name: string;
+  onEdit: () => void;
+  onRemove: () => void;
+}) {
+  const styles = useStyles();
+  const label = formatTime(time.hour, time.minute);
+  return (
+    <View style={styles.timeRow}>
+      <Pressable
+        onPress={onEdit}
+        accessibilityRole="button"
+        accessibilityHint="Opens a time picker"
+        style={styles.timeButton}
+      >
+        <Text style={styles.time}>{label}</Text>
+      </Pressable>
+      <Pressable
+        onPress={onRemove}
+        accessibilityRole="button"
+        accessibilityLabel={`Remove the ${label} ${name} reminder`}
+        hitSlop={8}
+      >
+        <Text style={styles.remove}>✕</Text>
+      </Pressable>
+    </View>
+  );
+}
+
+function AddReminder({ name, onPress }: { name: string; onPress: () => void }) {
+  const styles = useStyles();
+  return (
+    <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={`Add a ${name} reminder`}>
+      <Text style={styles.add}>+ Add reminder</Text>
+    </Pressable>
+  );
+}
+
 function Segmented<T>({
   options,
   value,
@@ -283,6 +335,8 @@ const useStyles = themedStyles((colors) =>
     sectionTitle: { fontSize: fontSize.heading, fontFamily: fonts.display, color: colors.text, marginBottom: spacing.xs },
     label: { fontSize: fontSize.body, color: colors.text },
     hint: { fontSize: fontSize.small, color: colors.muted },
+    subtitle: { fontSize: fontSize.body, fontFamily: fonts.displaySemi, color: colors.text },
+    divider: { height: 1, backgroundColor: colors.border, marginVertical: spacing.sm },
     timeRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
     timeButton: { paddingVertical: spacing.xs },
     time: { fontSize: fontSize.title, fontFamily: fonts.displaySemi, color: colors.text },

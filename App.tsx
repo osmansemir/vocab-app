@@ -36,7 +36,8 @@ function SearchTab() {
   return (
     <SearchStack.Navigator screenOptions={{ headerTitleStyle }}>
       <SearchStack.Screen name="SearchHome" component={SearchScreen} options={{ title: 'Search' }} />
-      <SearchStack.Screen name="WordDetail" component={WordDetailScreen} />
+      {/* One screen per word, so a notification never reuses a page open on another word. */}
+      <SearchStack.Screen name="WordDetail" component={WordDetailScreen} getId={({ params }) => params.word} />
     </SearchStack.Navigator>
   );
 }
@@ -88,13 +89,20 @@ function Tabs() {
   );
 }
 
-/** Tapping a reminder notification opens the Review tab and starts a session. */
-function useOpenReviewFromNotifications(navigationReady: boolean) {
+/** Tapping a notification starts a review session, or opens the word of the day. */
+function useOpenFromNotifications(navigationReady: boolean) {
   const response = Notifications.useLastNotificationResponse();
   useEffect(() => {
     if (!navigationReady || !response) return;
-    if (response.notification.request.content.data?.screen !== 'Review') return;
-    navigationRef.navigate('Review', { startAt: Date.now() });
+    const data = response.notification.request.content.data;
+    if (data?.screen === 'Review') {
+      navigationRef.navigate('Review', { startAt: Date.now() });
+    } else if (data?.screen === 'WordDetail' && typeof data.word === 'string') {
+      // `initial: false` keeps the Search screen underneath, so Back works.
+      navigationRef.navigate('Search', { screen: 'WordDetail', params: { word: data.word }, initial: false });
+    } else {
+      return;
+    }
     // Forget it, so it isn't handled again on the next launch.
     Notifications.clearLastNotificationResponse();
   }, [navigationReady, response]);
@@ -111,7 +119,7 @@ function useNavigationTheme() {
 
 function Root() {
   const [navigationReady, setNavigationReady] = useState(false);
-  useOpenReviewFromNotifications(navigationReady);
+  useOpenFromNotifications(navigationReady);
   const { settingsLoaded } = useWords();
   const { scheme } = useTheme();
   const navigationTheme = useNavigationTheme();

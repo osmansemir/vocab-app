@@ -4,12 +4,16 @@ import {
   notificationBody,
   notificationTitle,
   planNotifications,
+  planWordOfDay,
   reminderDaysAhead,
 } from './reminderPlan';
 import type { Settings } from './settings';
+import { loadWordOfDay } from './storage';
 import type { SavedWord } from './types';
 
-const CHANNEL_ID = 'review-reminders';
+// Separate channels, so each kind can be silenced in the phone's settings.
+const REVIEW_CHANNEL_ID = 'review-reminders';
+const WORD_OF_DAY_CHANNEL_ID = 'word-of-the-day';
 
 Notifications.setNotificationHandler({
   handleNotification: async () => ({
@@ -22,8 +26,12 @@ Notifications.setNotificationHandler({
 
 async function ensurePermission(askIfNeeded: boolean): Promise<boolean> {
   if (Platform.OS === 'android') {
-    await Notifications.setNotificationChannelAsync(CHANNEL_ID, {
+    await Notifications.setNotificationChannelAsync(REVIEW_CHANNEL_ID, {
       name: 'Review reminders',
+      importance: Notifications.AndroidImportance.DEFAULT,
+    });
+    await Notifications.setNotificationChannelAsync(WORD_OF_DAY_CHANNEL_ID, {
+      name: 'Word of the day',
       importance: Notifications.AndroidImportance.DEFAULT,
     });
   }
@@ -44,27 +52,40 @@ async function scheduleNotifications(
   askIfNeeded: boolean,
 ): Promise<boolean> {
   await Notifications.cancelAllScheduledNotificationsAsync();
-  const count = settings.reminderTimes.length;
+  const count = settings.reminderTimes.length + (settings.wordOfDayTime ? 1 : 0);
   if (count === 0) return true;
   if (!(await ensurePermission(askIfNeeded))) return false;
 
+  const now = new Date();
   const daysAhead = reminderDaysAhead(Platform.OS, count);
-  for (const { date, dueCount, firstWord } of planNotifications(words, settings, new Date(), daysAhead)) {
+  for (const { date, dueCount, firstWord } of planNotifications(words, settings, now, daysAhead)) {
     await Notifications.scheduleNotificationAsync({
       content: {
         title: notificationTitle(dueCount),
         body: notificationBody(firstWord, dueCount),
         data: { screen: 'Review' },
       },
-      trigger: { type: Notifications.SchedulableTriggerInputTypes.DATE, date, channelId: CHANNEL_ID },
+      trigger: { type: Notifications.SchedulableTriggerInputTypes.DATE, date, channelId: REVIEW_CHANNEL_ID },
+    });
+  }
+
+  const todaysPick = await loadWordOfDay().catch(() => null);
+  for (const { date, word, level } of planWordOfDay(words, settings, todaysPick, now, daysAhead)) {
+    await Notifications.scheduleNotificationAsync({
+      content: {
+        title: `✨ Word of the day: ${word}`,
+        body: `Level ${level} · Tap to see what it means`,
+        data: { screen: 'WordDetail', word },
+      },
+      trigger: { type: Notifications.SchedulableTriggerInputTypes.DATE, date, channelId: WORD_OF_DAY_CHANNEL_ID },
     });
   }
   return true;
 }
 
 /**
- * Replace the scheduled notifications with one at each reminder time on days
- * that have words due. Only asks for permission when `askIfNeeded` is set.
+ * Replace the scheduled notifications: one at each review reminder time on days
+ * that have words due, and one a day for the word of the day if that's on. Only asks for permission when `askIfNeeded` is set.
  * Returns false if the phone doesn't allow notifications.
  */
 export function applyReminders(

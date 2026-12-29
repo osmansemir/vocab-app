@@ -5,12 +5,12 @@ import { useWords } from '../context/WordsContext';
 import { dayKey } from '../lib/dates';
 import { lookUpWord, WordNotFoundError } from '../lib/dictionary';
 import { loadWordOfDay, saveWordOfDay } from '../lib/storage';
-import { randomWord } from '../lib/wordLevels';
+import { randomWord, wordForDay } from '../lib/wordLevels';
 import { isCurrent, type WordOfDay } from '../lib/wordOfDay';
 
 /** Today's word, its definition once known, and a way to swap it for another. */
 export function useWordOfDay() {
-  const { ready, words, settings, getWord } = useWords();
+  const { ready, words, settings, getWord, replanReminders } = useWords();
   const levels = settings.wordLevels;
   const isFocused = useIsFocused();
   const [stored, setStored] = useState<{ pick: WordOfDay | null } | null>(null);
@@ -39,7 +39,7 @@ export function useWordOfDay() {
   const change = useCallback((pick: WordOfDay) => {
     setStored({ pick });
     setLookupFailed(false);
-    saveWordOfDay(pick).catch(() => {});
+    return saveWordOfDay(pick).catch(() => {});
   }, []);
 
   const pick = stored?.pick ?? null;
@@ -49,13 +49,16 @@ export function useWordOfDay() {
     if (pick) skip.add(pick.word);
     const day = dayKey(new Date());
     setToday(day);
-    change({ day, ...randomWord(levels, skip) });
-  }, [words, pick, levels, change]);
+    // Reminders read the stored word, so replan them once it's saved.
+    change({ day, ...randomWord(levels, skip) }).then(replanReminders);
+  }, [words, pick, levels, change, replanReminders]);
 
   const current = isCurrent(pick, today, levels) ? pick : null;
   useEffect(() => {
-    if (ready && stored && !current) shuffle();
-  }, [ready, stored, current, shuffle]);
+    if (!ready || !stored || current) return;
+    // The same word the day's notification was planned with.
+    change({ day: today, ...wordForDay(today, levels, new Set(words.map((w) => w.id))) });
+  }, [ready, stored, current, today, levels, words, change]);
 
   const saved = current ? getWord(current.word) : undefined;
   const entry = saved ?? current?.entry;
@@ -66,7 +69,9 @@ export function useWordOfDay() {
     let cancelled = false;
     setLookupFailed(false);
     lookUpWord(current.word)
-      .then((found) => !cancelled && change({ ...current, entry: found }))
+      .then((found) => {
+        if (!cancelled) change({ ...current, entry: found });
+      })
       .catch((error: unknown) => {
         if (cancelled) return;
         if (error instanceof WordNotFoundError) shuffle();
