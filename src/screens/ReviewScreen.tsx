@@ -18,12 +18,16 @@ import {
   titleLines,
   type Grade,
 } from '../lib/srs';
+import type { Sense } from '../lib/types';
 import type { TabParamList } from '../navigation';
 import { fonts, fontSize, radius, spacing } from '../theme';
 
 const chest = require('../../assets/brand/chest.png');
 
 const GRADE_LABEL: Record<Grade, string> = { again: 'Again', hard: 'Hard', good: 'Good', easy: 'Easy' };
+
+/** Definitions shown on a card before tapping "Show all". */
+const CARD_SENSES = 3;
 
 type Props = BottomTabScreenProps<TabParamList, 'Review'>;
 
@@ -78,7 +82,7 @@ export function ReviewScreen({ route }: Props) {
   return (
     <View style={styles.container}>
       <Text style={styles.progress}>{queue.length} left</Text>
-      <ScrollView style={styles.card} contentContainerStyle={styles.cardContent}>
+      <ScrollView key={reviewedCount} style={styles.card} contentContainerStyle={styles.cardContent}>
         <Text
           style={styles.word}
           numberOfLines={titleLines(current.word)}
@@ -92,9 +96,7 @@ export function ReviewScreen({ route }: Props) {
           <Text style={styles.speak}>🔊 Say it</Text>
         </Pressable>
         {revealed ? (
-          <View style={styles.answer}>
-            <SenseList senses={current.senses} limit={3} />
-          </View>
+          <CardAnswer senses={current.senses} />
         ) : (
           <Text style={styles.hint}>Try to recall what it means, then show the answer.</Text>
         )}
@@ -115,6 +117,24 @@ export function ReviewScreen({ route }: Props) {
         </View>
       ) : (
         <Button label="Show answer" onPress={() => setRevealed(true)} />
+      )}
+    </View>
+  );
+}
+
+/** Mounted only while the answer is revealed, so every card starts collapsed. */
+function CardAnswer({ senses }: { senses: Sense[] }) {
+  const styles = useStyles();
+  const [showAll, setShowAll] = useState(false);
+  return (
+    <View style={styles.answer}>
+      <SenseList senses={senses} limit={showAll ? undefined : CARD_SENSES} />
+      {!showAll && senses.length > CARD_SENSES && (
+        <Button
+          label={`Show all ${senses.length} definitions`}
+          variant="secondary"
+          onPress={() => setShowAll(true)}
+        />
       )}
     </View>
   );

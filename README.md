@@ -20,7 +20,8 @@ Built with Expo (SDK 58), React Native and TypeScript.
 - **Review:** flashcards for the words due today. Try to recall the meaning, tap
   "Show answer", then grade yourself: Again, Hard, Good or Easy. Each button shows
   when the word will come back. "Again" shows the card once more at the end of the
-  session and brings it back tomorrow.
+  session and brings it back tomorrow. The answer starts with the first three
+  definitions; "Show all" reveals the rest.
 - **Reminders:** up to 3 a day (8:00 PM by default), only on days that have
   words due. A later reminder is skipped once you've done your review. The
   notification says how many words are waiting and which one comes first
