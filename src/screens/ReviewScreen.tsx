@@ -1,12 +1,12 @@
 import type { BottomTabScreenProps } from '@react-navigation/bottom-tabs';
 import React, { useEffect, useMemo, useState } from 'react';
 import { Image, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { AccentButtons } from '../components/AccentButtons';
 import { Button } from '../components/Button';
 import { SenseList } from '../components/SenseList';
 import { themedStyles, useTheme } from '../context/ThemeContext';
 import { useWords } from '../context/WordsContext';
 import { daysUntil, formatInterval } from '../lib/dates';
-import { speakWord } from '../lib/speech';
 import {
   dueWords,
   GRADES,
@@ -92,9 +92,7 @@ export function ReviewScreen({ route }: Props) {
           {current.word}
         </Text>
         {!!current.phonetic && <Text style={styles.phonetic}>{current.phonetic}</Text>}
-        <Pressable onPress={() => speakWord(current.word, settings.pronunciation)}>
-          <Text style={styles.speak}>🔊 Say it</Text>
-        </Pressable>
+        <AccentButtons word={current.word} align="center" style={{ marginTop: spacing.md }} />
         {revealed ? (
           <CardAnswer senses={current.senses} />
         ) : (
@@ -201,7 +199,6 @@ const useStyles = themedStyles((colors) =>
       marginTop: spacing.xl,
     },
     phonetic: { fontSize: fontSize.body, color: colors.muted, textAlign: 'center', marginTop: spacing.xs },
-    speak: { color: colors.primary, textAlign: 'center', marginTop: spacing.md, fontSize: fontSize.small },
     hint: { color: colors.muted, textAlign: 'center', marginTop: spacing.xl * 2, fontSize: fontSize.small },
     answer: { marginTop: spacing.xl, borderTopWidth: 1, borderTopColor: colors.border, paddingTop: spacing.lg },
     grades: { flexDirection: 'row', gap: spacing.sm },

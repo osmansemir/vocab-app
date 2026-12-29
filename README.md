@@ -12,7 +12,8 @@ Built with Expo (SDK 58), React Native and TypeScript.
 ## What it does
 
 - **Search:** type a word to see its pronunciation, definitions grouped by part
-  of speech, example sentences and similar words. Tap 🔊 to hear it.
+  of speech, example sentences and similar words. Tap 🔊 US or 🔊 UK to
+  hear it in each accent; flashcards have both buttons too.
 - **Save:** "Save word" keeps the full entry on the phone (AsyncStorage), so saved
   words open without internet. Searching new words needs internet.
 - **My words:** every saved word, newest first, with a filter box and when each
@@ -30,7 +31,7 @@ Built with Expo (SDK 58), React Native and TypeScript.
   replanned whenever your words or settings change, so open the app at least
   once a month to keep them coming.
 - **Settings:** light or dark theme (or follow the phone), reminder times, a limit on cards per session (Off, 10, 20 or
-  50), review pace (Relaxed, Normal or Intensive), US or UK pronunciation, and
+  50), review pace (Relaxed, Normal or Intensive), which accent is shown first, and
   a reset that starts every word over.
 
 ## Back up your words

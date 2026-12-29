@@ -193,7 +193,7 @@ export function SettingsScreen() {
       </Section>
 
       <Section title="Other">
-        <Text style={styles.label}>Pronunciation</Text>
+        <Text style={styles.label}>Accent shown first</Text>
         <Segmented
           options={PRONUNCIATION_OPTIONS}
           value={settings.pronunciation}

@@ -1,6 +1,11 @@
 import * as Speech from 'expo-speech';
 import type { Pronunciation } from './settings';
 
+/** Both accents, the preferred one first. */
+export function accentOrder(preferred: Pronunciation): Pronunciation[] {
+  return preferred === 'en-GB' ? ['en-GB', 'en-US'] : ['en-US', 'en-GB'];
+}
+
 type VoiceInfo = Pick<Speech.Voice, 'identifier' | 'language'>;
 
 /**
@@ -26,9 +31,11 @@ async function loadVoices(): Promise<VoiceInfo[]> {
 /**
  * Say a word in the chosen accent. On Android, expo-speech rejects languages
  * with a region ("en-GB") and falls back to the phone's language, so the accent
- * has to come from the voice.
+ * has to come from the voice. Resolves to false if the phone has no voice for
+ * the accent, in which case the word is said in the default voice.
  */
-export async function speakWord(word: string, accent: Pronunciation): Promise<void> {
+export async function speakWord(word: string, accent: Pronunciation): Promise<boolean> {
   const voice = pickVoice(await loadVoices(), accent);
   Speech.speak(word, { language: 'en', voice });
+  return voice !== undefined;
 }
