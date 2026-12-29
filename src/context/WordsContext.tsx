@@ -4,6 +4,7 @@ import { DEFAULT_SETTINGS, normalizeTimes, type Settings } from '../lib/settings
 import { newSrsState, review, type Grade } from '../lib/srs';
 import { loadSettings, loadWords, saveSettings, saveWords } from '../lib/storage';
 import type { SavedWord, WordEntry } from '../lib/types';
+import { wordId } from '../lib/wordId';
 
 type WordsContextValue = {
   ready: boolean;
@@ -22,8 +23,6 @@ type WordsContextValue = {
 const RESCHEDULE_DELAY_MS = 1000;
 
 const WordsContext = createContext<WordsContextValue | null>(null);
-
-export const wordId = (word: string) => word.trim().toLowerCase();
 
 export function WordsProvider({ children }: { children: React.ReactNode }) {
   const [ready, setReady] = useState(false);

@@ -3,12 +3,13 @@ import React, { useEffect, useState } from 'react';
 import { ActivityIndicator, Alert, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { Button } from '../components/Button';
 import { SenseList } from '../components/SenseList';
-import { useWords, wordId } from '../context/WordsContext';
+import { useWords } from '../context/WordsContext';
 import { dueLabel } from '../lib/dates';
 import { speakWord } from '../lib/speech';
 import { titleLines } from '../lib/srs';
 import { lookUpWord } from '../lib/dictionary';
 import type { WordEntry } from '../lib/types';
+import { wordId } from '../lib/wordId';
 import type { WordStackParamList } from '../navigation';
 import { colors, fonts, fontSize, radius, spacing } from '../theme';
 
