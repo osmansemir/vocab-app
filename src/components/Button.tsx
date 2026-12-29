@@ -1,6 +1,7 @@
 import React from 'react';
 import { Pressable, StyleSheet, Text, type ViewStyle } from 'react-native';
-import { colors, fonts, fontSize, radius, spacing } from '../theme';
+import { themedStyles, useTheme } from '../context/ThemeContext';
+import { fonts, fontSize, radius, spacing } from '../theme';
 
 type Props = {
   label: string;
@@ -11,6 +12,8 @@ type Props = {
 };
 
 export function Button({ label, onPress, variant = 'primary', disabled, style }: Props) {
+  const { colors } = useTheme();
+  const styles = useStyles();
   const filled = variant === 'primary';
   return (
     <Pressable
@@ -37,15 +40,17 @@ export function Button({ label, onPress, variant = 'primary', disabled, style }:
   );
 }
 
-const styles = StyleSheet.create({
-  base: {
-    paddingVertical: spacing.md,
-    paddingHorizontal: spacing.lg,
-    borderRadius: radius.md,
-    alignItems: 'center',
-    borderWidth: 1.5,
-  },
-  primary: { backgroundColor: colors.primary, borderColor: colors.primary },
-  outline: { backgroundColor: 'transparent', borderColor: colors.primary },
-  label: { fontSize: fontSize.body, fontFamily: fonts.displaySemi },
-});
+const useStyles = themedStyles((colors) =>
+  StyleSheet.create({
+    base: {
+      paddingVertical: spacing.md,
+      paddingHorizontal: spacing.lg,
+      borderRadius: radius.md,
+      alignItems: 'center',
+      borderWidth: 1.5,
+    },
+    primary: { backgroundColor: colors.primary, borderColor: colors.primary },
+    outline: { backgroundColor: 'transparent', borderColor: colors.primary },
+    label: { fontSize: fontSize.body, fontFamily: fonts.displaySemi },
+  }),
+);

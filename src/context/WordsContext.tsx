@@ -9,6 +9,8 @@ import { wordId } from '../lib/wordId';
 
 type WordsContextValue = {
   ready: boolean;
+  /** True once settings are read, or couldn't be. */
+  settingsLoaded: boolean;
   words: SavedWord[];
   getWord: (word: string) => SavedWord | undefined;
   addWord: (entry: WordEntry) => void;
@@ -29,14 +31,16 @@ const WordsContext = createContext<WordsContextValue | null>(null);
 
 export function WordsProvider({ children }: { children: React.ReactNode }) {
   const [ready, setReady] = useState(false);
+  const [settingsLoaded, setSettingsLoaded] = useState(false);
   const [words, setWords] = useState<SavedWord[]>([]);
   const [settings, setSettings] = useState<Settings>(DEFAULT_SETTINGS);
 
   useEffect(() => {
     (async () => {
-      const [storedWords, storedSettings] = await Promise.all([loadWords(), loadSettings()]);
-      setWords(storedWords);
-      setSettings(storedSettings);
+      const settingsRead = loadSettings()
+        .then(setSettings)
+        .finally(() => setSettingsLoaded(true));
+      await Promise.all([loadWords().then(setWords), settingsRead]);
       setReady(true);
     })();
   }, []);
@@ -68,6 +72,7 @@ export function WordsProvider({ children }: { children: React.ReactNode }) {
   const value = useMemo<WordsContextValue>(
     () => ({
       ready,
+      settingsLoaded,
       words,
       getWord: (word) => words.find((w) => w.id === wordId(word)),
       addWord: (entry) =>
@@ -106,7 +111,7 @@ export function WordsProvider({ children }: { children: React.ReactNode }) {
         }
       },
     }),
-    [ready, words, settings, update],
+    [ready, settingsLoaded, words, settings, update],
   );
 
   return <WordsContext.Provider value={value}>{children}</WordsContext.Provider>;

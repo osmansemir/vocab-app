@@ -2,14 +2,17 @@ import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import React, { useState } from 'react';
 import { FlatList, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { Button } from '../components/Button';
+import { themedStyles, useTheme } from '../context/ThemeContext';
 import { useWords } from '../context/WordsContext';
 import { normalizeQuery } from '../lib/dictionary';
 import type { WordStackParamList } from '../navigation';
-import { colors, fonts, fontSize, radius, spacing } from '../theme';
+import { fonts, fontSize, radius, spacing } from '../theme';
 
 type Props = NativeStackScreenProps<WordStackParamList, 'SearchHome'>;
 
 export function SearchScreen({ navigation }: Props) {
+  const { colors } = useTheme();
+  const styles = useStyles();
   const [query, setQuery] = useState('');
   const { words } = useWords();
   const recent = words.slice(0, 5);
@@ -61,35 +64,37 @@ export function SearchScreen({ navigation }: Props) {
   );
 }
 
-const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: colors.background, padding: spacing.lg },
-  title: { fontSize: fontSize.title, fontFamily: fonts.display, color: colors.text, marginTop: spacing.sm },
-  subtitle: { fontSize: fontSize.small, color: colors.muted, marginTop: spacing.xs, marginBottom: spacing.lg },
-  input: {
-    backgroundColor: colors.card,
-    borderColor: colors.border,
-    borderWidth: 1,
-    borderRadius: radius.md,
-    paddingHorizontal: spacing.lg,
-    paddingVertical: spacing.md,
-    fontSize: fontSize.heading,
-    color: colors.text,
-    marginBottom: spacing.md,
-  },
-  section: {
-    fontSize: fontSize.caption,
-    fontFamily: fonts.display,
-    color: colors.goldDeep,
-    textTransform: 'uppercase',
-    marginTop: spacing.xl,
-    marginBottom: spacing.sm,
-  },
-  recent: {
-    backgroundColor: colors.card,
-    borderRadius: radius.md,
-    padding: spacing.md,
-    marginBottom: spacing.sm,
-  },
-  recentWord: { fontSize: fontSize.body, fontFamily: fonts.displaySemi, color: colors.text },
-  recentDef: { fontSize: fontSize.small, color: colors.muted, marginTop: 2 },
-});
+const useStyles = themedStyles((colors) =>
+  StyleSheet.create({
+    container: { flex: 1, backgroundColor: colors.background, padding: spacing.lg },
+    title: { fontSize: fontSize.title, fontFamily: fonts.display, color: colors.text, marginTop: spacing.sm },
+    subtitle: { fontSize: fontSize.small, color: colors.muted, marginTop: spacing.xs, marginBottom: spacing.lg },
+    input: {
+      backgroundColor: colors.card,
+      borderColor: colors.border,
+      borderWidth: 1,
+      borderRadius: radius.md,
+      paddingHorizontal: spacing.lg,
+      paddingVertical: spacing.md,
+      fontSize: fontSize.heading,
+      color: colors.text,
+      marginBottom: spacing.md,
+    },
+    section: {
+      fontSize: fontSize.caption,
+      fontFamily: fonts.display,
+      color: colors.goldDeep,
+      textTransform: 'uppercase',
+      marginTop: spacing.xl,
+      marginBottom: spacing.sm,
+    },
+    recent: {
+      backgroundColor: colors.card,
+      borderRadius: radius.md,
+      padding: spacing.md,
+      marginBottom: spacing.sm,
+    },
+    recentWord: { fontSize: fontSize.body, fontFamily: fonts.displaySemi, color: colors.text },
+    recentDef: { fontSize: fontSize.small, color: colors.muted, marginTop: 2 },
+  }),
+);

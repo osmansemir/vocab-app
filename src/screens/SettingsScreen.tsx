@@ -2,6 +2,7 @@ import { DateTimePickerAndroid } from '@react-native-community/datetimepicker';
 import React, { useState } from 'react';
 import { Alert, Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { Button } from '../components/Button';
+import { themedStyles } from '../context/ThemeContext';
 import { useWords } from '../context/WordsContext';
 import { importPrompt, mergeWords, parseBackup } from '../lib/backup';
 import { pickBackupText, shareBackup } from '../lib/backupFile';
@@ -14,8 +15,9 @@ import {
   type Pace,
   type Pronunciation,
   type ReminderTime,
+  type ThemeSetting,
 } from '../lib/settings';
-import { colors, fonts, fontSize, radius, spacing } from '../theme';
+import { fonts, fontSize, radius, spacing } from '../theme';
 
 const PACE_OPTIONS: { value: Pace; label: string }[] = [
   { value: 'relaxed', label: 'Relaxed' },
@@ -34,6 +36,12 @@ const PRONUNCIATION_OPTIONS: { value: Pronunciation; label: string }[] = [
   { value: 'en-GB', label: 'UK' },
 ];
 
+const THEME_OPTIONS: { value: ThemeSetting; label: string }[] = [
+  { value: 'system', label: 'System' },
+  { value: 'light', label: 'Light' },
+  { value: 'dark', label: 'Dark' },
+];
+
 const MAX_CARDS_CHOICES = MAX_CARDS_OPTIONS.map((value) => ({
   value,
   label: value === null ? 'Off' : String(value),
@@ -43,6 +51,7 @@ const notificationsOff = () =>
   Alert.alert('Notifications are off', 'Allow notifications for this app in your phone settings.');
 
 export function SettingsScreen() {
+  const styles = useStyles();
   const { ready, words, settings, updateSettings, resetSchedule, importWords } = useWords();
   const [backupBusy, setBackupBusy] = useState(false);
   const times = settings.reminderTimes;
@@ -118,6 +127,11 @@ export function SettingsScreen() {
 
   return (
     <ScrollView style={styles.container} contentContainerStyle={styles.content}>
+      <Section title="Theme">
+        <Segmented options={THEME_OPTIONS} value={settings.theme} onChange={(theme) => updateSettings({ theme })} />
+        {settings.theme === 'system' && <Text style={styles.hint}>Follows your phone’s light or dark mode.</Text>}
+      </Section>
+
       <Section title="Reminders">
         {times.length === 0 && <Text style={styles.hint}>Reminders are off.</Text>}
         {times.map((t, i) => (
@@ -197,6 +211,7 @@ export function SettingsScreen() {
 }
 
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
+  const styles = useStyles();
   return (
     <View style={styles.section}>
       <Text style={styles.sectionTitle}>{title}</Text>
@@ -214,6 +229,7 @@ function Segmented<T>({
   value: T;
   onChange: (value: T) => void;
 }) {
+  const styles = useStyles();
   return (
     <View style={styles.segmented}>
       {options.map((o) => {
@@ -234,27 +250,29 @@ function Segmented<T>({
   );
 }
 
-const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: colors.background },
-  content: { padding: spacing.lg, gap: spacing.lg },
-  section: { backgroundColor: colors.card, borderRadius: radius.lg, padding: spacing.lg, gap: spacing.sm },
-  sectionTitle: { fontSize: fontSize.heading, fontFamily: fonts.display, color: colors.text, marginBottom: spacing.xs },
-  label: { fontSize: fontSize.body, color: colors.text },
-  hint: { fontSize: fontSize.small, color: colors.muted },
-  timeRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  timeButton: { paddingVertical: spacing.xs },
-  time: { fontSize: fontSize.title, fontFamily: fonts.displaySemi, color: colors.text },
-  remove: { fontSize: fontSize.heading, color: colors.muted, paddingHorizontal: spacing.sm },
-  add: { fontSize: fontSize.body, fontFamily: fonts.displaySemi, color: colors.primary, paddingVertical: spacing.sm },
-  segmented: {
-    flexDirection: 'row',
-    borderWidth: 1,
-    borderColor: colors.border,
-    borderRadius: radius.md,
-    overflow: 'hidden',
-  },
-  segment: { flex: 1, paddingVertical: spacing.sm, alignItems: 'center' },
-  segmentSelected: { backgroundColor: colors.gold },
-  segmentText: { fontSize: fontSize.small, color: colors.text },
-  segmentTextSelected: { color: colors.onGold, fontFamily: fonts.displaySemi },
-});
+const useStyles = themedStyles((colors) =>
+  StyleSheet.create({
+    container: { flex: 1, backgroundColor: colors.background },
+    content: { padding: spacing.lg, gap: spacing.lg },
+    section: { backgroundColor: colors.card, borderRadius: radius.lg, padding: spacing.lg, gap: spacing.sm },
+    sectionTitle: { fontSize: fontSize.heading, fontFamily: fonts.display, color: colors.text, marginBottom: spacing.xs },
+    label: { fontSize: fontSize.body, color: colors.text },
+    hint: { fontSize: fontSize.small, color: colors.muted },
+    timeRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+    timeButton: { paddingVertical: spacing.xs },
+    time: { fontSize: fontSize.title, fontFamily: fonts.displaySemi, color: colors.text },
+    remove: { fontSize: fontSize.heading, color: colors.muted, paddingHorizontal: spacing.sm },
+    add: { fontSize: fontSize.body, fontFamily: fonts.displaySemi, color: colors.primary, paddingVertical: spacing.sm },
+    segmented: {
+      flexDirection: 'row',
+      borderWidth: 1,
+      borderColor: colors.border,
+      borderRadius: radius.md,
+      overflow: 'hidden',
+    },
+    segment: { flex: 1, paddingVertical: spacing.sm, alignItems: 'center' },
+    segmentSelected: { backgroundColor: colors.gold },
+    segmentText: { fontSize: fontSize.small, color: colors.text },
+    segmentTextSelected: { color: colors.onGold, fontFamily: fonts.displaySemi },
+  }),
+);

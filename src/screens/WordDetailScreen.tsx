@@ -3,6 +3,7 @@ import React, { useEffect, useState } from 'react';
 import { ActivityIndicator, Alert, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { Button } from '../components/Button';
 import { SenseList } from '../components/SenseList';
+import { themedStyles, useTheme } from '../context/ThemeContext';
 import { useWords } from '../context/WordsContext';
 import { dueLabel } from '../lib/dates';
 import { speakWord } from '../lib/speech';
@@ -11,11 +12,13 @@ import { lookUpWord } from '../lib/dictionary';
 import type { WordEntry } from '../lib/types';
 import { wordId } from '../lib/wordId';
 import type { WordStackParamList } from '../navigation';
-import { colors, fonts, fontSize, radius, spacing } from '../theme';
+import { fonts, fontSize, radius, spacing } from '../theme';
 
 type Props = NativeStackScreenProps<WordStackParamList, 'WordDetail'>;
 
 export function WordDetailScreen({ route, navigation }: Props) {
+  const { colors } = useTheme();
+  const styles = useStyles();
   const { word } = route.params;
   const { getWord, addWord, removeWord, settings } = useWords();
   const saved = getWord(word);
@@ -107,41 +110,43 @@ export function WordDetailScreen({ route, navigation }: Props) {
   );
 }
 
-const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: colors.background },
-  content: { padding: spacing.lg, paddingBottom: spacing.xl * 2 },
-  center: {
-    flex: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-    padding: spacing.xl,
-    backgroundColor: colors.background,
-    gap: spacing.md,
-  },
-  header: { flexDirection: 'row', alignItems: 'center', marginBottom: spacing.lg },
-  word: { fontSize: fontSize.display, fontFamily: fonts.display, color: colors.text },
-  phonetic: { fontSize: fontSize.body, color: colors.muted, marginTop: 2 },
-  speak: {
-    width: 48,
-    height: 48,
-    borderRadius: 24,
-    backgroundColor: colors.primarySoft,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  speakIcon: { fontSize: 22 },
-  savedBox: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    backgroundColor: colors.primarySoft,
-    borderRadius: radius.md,
-    padding: spacing.md,
-    marginBottom: spacing.lg,
-  },
-  savedText: { color: colors.primary, fontWeight: '600', fontSize: fontSize.small },
-  remove: { color: colors.danger, fontWeight: '600', fontSize: fontSize.small },
-  errorTitle: { fontSize: fontSize.title, fontFamily: fonts.display, color: colors.text },
-  errorText: { fontSize: fontSize.small, color: colors.muted, textAlign: 'center' },
-  credit: { fontSize: fontSize.caption, color: colors.muted, marginTop: spacing.lg },
-});
+const useStyles = themedStyles((colors) =>
+  StyleSheet.create({
+    container: { flex: 1, backgroundColor: colors.background },
+    content: { padding: spacing.lg, paddingBottom: spacing.xl * 2 },
+    center: {
+      flex: 1,
+      alignItems: 'center',
+      justifyContent: 'center',
+      padding: spacing.xl,
+      backgroundColor: colors.background,
+      gap: spacing.md,
+    },
+    header: { flexDirection: 'row', alignItems: 'center', marginBottom: spacing.lg },
+    word: { fontSize: fontSize.display, fontFamily: fonts.display, color: colors.text },
+    phonetic: { fontSize: fontSize.body, color: colors.muted, marginTop: 2 },
+    speak: {
+      width: 48,
+      height: 48,
+      borderRadius: 24,
+      backgroundColor: colors.primarySoft,
+      alignItems: 'center',
+      justifyContent: 'center',
+    },
+    speakIcon: { fontSize: 22 },
+    savedBox: {
+      flexDirection: 'row',
+      justifyContent: 'space-between',
+      alignItems: 'center',
+      backgroundColor: colors.primarySoft,
+      borderRadius: radius.md,
+      padding: spacing.md,
+      marginBottom: spacing.lg,
+    },
+    savedText: { color: colors.primary, fontWeight: '600', fontSize: fontSize.small },
+    remove: { color: colors.danger, fontWeight: '600', fontSize: fontSize.small },
+    errorTitle: { fontSize: fontSize.title, fontFamily: fonts.display, color: colors.text },
+    errorText: { fontSize: fontSize.small, color: colors.muted, textAlign: 'center' },
+    credit: { fontSize: fontSize.caption, color: colors.muted, marginTop: spacing.lg },
+  }),
+);

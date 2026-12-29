@@ -1,15 +1,18 @@
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import React, { useMemo, useState } from 'react';
 import { FlatList, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { themedStyles, useTheme } from '../context/ThemeContext';
 import { useWords } from '../context/WordsContext';
 import { dueLabel } from '../lib/dates';
 import { isDue } from '../lib/srs';
 import type { WordStackParamList } from '../navigation';
-import { colors, fonts, fontSize, radius, spacing } from '../theme';
+import { fonts, fontSize, radius, spacing } from '../theme';
 
 type Props = NativeStackScreenProps<WordStackParamList, 'WordsHome'>;
 
 export function WordsScreen({ navigation }: Props) {
+  const { colors } = useTheme();
+  const styles = useStyles();
   const { words } = useWords();
   const [filter, setFilter] = useState('');
   const now = new Date();
@@ -69,37 +72,39 @@ export function WordsScreen({ navigation }: Props) {
   );
 }
 
-const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: colors.background, paddingHorizontal: spacing.lg },
-  filter: {
-    backgroundColor: colors.card,
-    borderColor: colors.border,
-    borderWidth: 1,
-    borderRadius: radius.md,
-    paddingHorizontal: spacing.lg,
-    paddingVertical: spacing.sm,
-    fontSize: fontSize.body,
-    color: colors.text,
-    marginVertical: spacing.md,
-  },
-  row: {
-    backgroundColor: colors.card,
-    borderRadius: radius.md,
-    padding: spacing.md,
-    marginBottom: spacing.sm,
-  },
-  rowTop: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
-  word: { fontSize: fontSize.heading, fontFamily: fonts.displaySemi, color: colors.text, flexShrink: 1 },
-  due: { fontSize: fontSize.caption, color: colors.muted, marginLeft: spacing.sm },
-  dueNow: { color: colors.goldDeep, fontWeight: '700' },
-  def: { fontSize: fontSize.small, color: colors.muted, marginTop: 4, lineHeight: 20 },
-  empty: {
-    flex: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-    padding: spacing.xl,
-    backgroundColor: colors.background,
-  },
-  emptyTitle: { fontSize: fontSize.title, fontFamily: fonts.display, color: colors.text },
-  emptyText: { fontSize: fontSize.small, color: colors.muted, marginTop: spacing.sm, textAlign: 'center' },
-});
+const useStyles = themedStyles((colors) =>
+  StyleSheet.create({
+    container: { flex: 1, backgroundColor: colors.background, paddingHorizontal: spacing.lg },
+    filter: {
+      backgroundColor: colors.card,
+      borderColor: colors.border,
+      borderWidth: 1,
+      borderRadius: radius.md,
+      paddingHorizontal: spacing.lg,
+      paddingVertical: spacing.sm,
+      fontSize: fontSize.body,
+      color: colors.text,
+      marginVertical: spacing.md,
+    },
+    row: {
+      backgroundColor: colors.card,
+      borderRadius: radius.md,
+      padding: spacing.md,
+      marginBottom: spacing.sm,
+    },
+    rowTop: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
+    word: { fontSize: fontSize.heading, fontFamily: fonts.displaySemi, color: colors.text, flexShrink: 1 },
+    due: { fontSize: fontSize.caption, color: colors.muted, marginLeft: spacing.sm },
+    dueNow: { color: colors.goldDeep, fontWeight: '700' },
+    def: { fontSize: fontSize.small, color: colors.muted, marginTop: 4, lineHeight: 20 },
+    empty: {
+      flex: 1,
+      alignItems: 'center',
+      justifyContent: 'center',
+      padding: spacing.xl,
+      backgroundColor: colors.background,
+    },
+    emptyTitle: { fontSize: fontSize.title, fontFamily: fonts.display, color: colors.text },
+    emptyText: { fontSize: fontSize.small, color: colors.muted, marginTop: spacing.sm, textAlign: 'center' },
+  }),
+);
