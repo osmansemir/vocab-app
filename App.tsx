@@ -2,7 +2,7 @@ import { Fredoka_600SemiBold } from '@expo-google-fonts/fredoka/600SemiBold';
 import { Fredoka_700Bold } from '@expo-google-fonts/fredoka/700Bold';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { createNavigationContainerRef, DarkTheme, DefaultTheme, NavigationContainer } from '@react-navigation/native';
-import { createNativeStackNavigator } from '@react-navigation/native-stack';
+import { createNativeStackNavigator, type NativeStackNavigationOptions } from '@react-navigation/native-stack';
 import { useFonts } from 'expo-font';
 import * as Notifications from 'expo-notifications';
 import * as SplashScreen from 'expo-splash-screen';
@@ -11,6 +11,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { Text } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { LogoTitle } from './src/components/LogoTitle';
+import { StackHeader } from './src/components/StackHeader';
 import { ThemeProvider, useTheme } from './src/context/ThemeContext';
 import { useWords, WordsProvider } from './src/context/WordsContext';
 import { dueWords } from './src/lib/srs';
@@ -32,10 +33,14 @@ const WordsStack = createNativeStackNavigator<WordStackParamList>();
 const navigationRef = createNavigationContainerRef<TabParamList>();
 
 const headerTitleStyle = { fontFamily: fonts.display };
+const stackOptions: NativeStackNavigationOptions = {
+  headerTitleStyle,
+  header: (props) => <StackHeader {...props} />,
+};
 
 function SearchTab() {
   return (
-    <SearchStack.Navigator screenOptions={{ headerTitleStyle }}>
+    <SearchStack.Navigator screenOptions={stackOptions}>
       <SearchStack.Screen
         name="SearchHome"
         component={SearchScreen}
@@ -49,7 +54,7 @@ function SearchTab() {
 
 function WordsTab() {
   return (
-    <WordsStack.Navigator screenOptions={{ headerTitleStyle }}>
+    <WordsStack.Navigator screenOptions={stackOptions}>
       <WordsStack.Screen name="WordsHome" component={WordsScreen} options={{ title: 'My words' }} />
       <WordsStack.Screen name="WordDetail" component={WordDetailScreen} />
     </WordsStack.Navigator>
